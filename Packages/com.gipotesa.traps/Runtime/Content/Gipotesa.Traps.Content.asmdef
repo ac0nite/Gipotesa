@@ -1,0 +1,16 @@
+{
+    "name": "Gipotesa.Traps.Content",
+    "rootNamespace": "Gipotesa.Traps.Content",
+    "references": [
+        "Gipotesa.Traps.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
