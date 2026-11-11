@@ -7,8 +7,8 @@
       "dependencies": {},
       "hash": "6d8ca00d2f646b44da9beddda548b43242bb7323"
     },
-    "com.gipotesa.traps": {
-      "version": "file:com.gipotesa.traps",
+    "com.template.traps": {
+      "version": "file:com.template.traps",
       "depth": 0,
       "source": "embedded",
       "dependencies": {}

@@ -105,12 +105,12 @@
 исправлено.
 
 Архитектура (строго, см. план раздел 1):
-- 5 asmdef-слоёв: Gipotesa.Traps.Core (plain C#, без UnityEngine networking),
-  Gipotesa.Traps.Net (Mirror), Gipotesa.Traps.Content, Gipotesa.Traps.Editor,
-  Gipotesa.Traps.Tests.
+- 5 asmdef-слоёв: Template.Traps.Core (plain C#, без UnityEngine networking),
+  Template.Traps.Net (Mirror), Template.Traps.Content, Template.Traps.Editor,
+  Template.Traps.Tests.
 - Core не ссылается на Net/Content, Content не правит Core.
 - Доступ к статике Mirror (NetworkServer, NetworkClient, NetworkManager)
-  только внутри Gipotesa.Traps.Net через фасад. Ядро о Mirror не знает.
+  только внутри Template.Traps.Net через фасад. Ядро о Mirror не знает.
 
 Сетевые паттерны (обязательные, из unity-netcode-patterns):
 - Server-authoritative: датчики, урон, эффекты, валидация команд считает

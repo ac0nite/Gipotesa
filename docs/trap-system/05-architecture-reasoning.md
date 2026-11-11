@@ -194,7 +194,7 @@ A <- датчик и B <- A хранятся в SyncList<uint> netId. Клиен
 
 03-implementation-prompt.md:
 - Конкретные версии: Unity 6000.3.28f1, Mirror 96.11.4 вместо «последней версии».
-- Слои названы `Traps.Core` и т.д., в 02 `Gipotesa.Traps.Core`. Принять `Gipotesa.Traps.*`
+- Слои названы `Traps.Core` и т.д., в 02 `Template.Traps.Core`. Принять `Template.Traps.*`
   (правило namespace `<Project>.<подсистема>`).
 - Канал визуального Rpc: зафиксировать решение по N5.
 

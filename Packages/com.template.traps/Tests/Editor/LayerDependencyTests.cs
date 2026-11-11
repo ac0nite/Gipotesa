@@ -3,11 +3,11 @@ using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace Gipotesa.Traps.Tests
+namespace Template.Traps.Tests
 {
     public sealed class LayerDependencyTests
     {
-        private const string PackageRoot = "Packages/com.gipotesa.traps";
+        private const string PackageRoot = "Packages/com.template.traps";
 
         [Serializable]
         private sealed class AssemblyDefinition
@@ -19,17 +19,17 @@ namespace Gipotesa.Traps.Tests
         [Test]
         public void CoreReferencesNeitherNetNorContentNorMirror()
         {
-            var core = Load("Runtime/Core/Gipotesa.Traps.Core.asmdef");
+            var core = Load("Runtime/Core/Template.Traps.Core.asmdef");
 
-            CollectionAssert.DoesNotContain(core.references, "Gipotesa.Traps.Net");
-            CollectionAssert.DoesNotContain(core.references, "Gipotesa.Traps.Content");
+            CollectionAssert.DoesNotContain(core.references, "Template.Traps.Net");
+            CollectionAssert.DoesNotContain(core.references, "Template.Traps.Content");
             CollectionAssert.DoesNotContain(core.references, "Mirror");
         }
 
         [Test]
         public void ContentDoesNotReferenceMirror()
         {
-            var content = Load("Runtime/Content/Gipotesa.Traps.Content.asmdef");
+            var content = Load("Runtime/Content/Template.Traps.Content.asmdef");
 
             CollectionAssert.DoesNotContain(content.references, "Mirror");
         }
@@ -37,9 +37,9 @@ namespace Gipotesa.Traps.Tests
         [Test]
         public void NetReferencesCoreAndMirror()
         {
-            var net = Load("Runtime/Net/Gipotesa.Traps.Net.asmdef");
+            var net = Load("Runtime/Net/Template.Traps.Net.asmdef");
 
-            CollectionAssert.Contains(net.references, "Gipotesa.Traps.Core");
+            CollectionAssert.Contains(net.references, "Template.Traps.Core");
             CollectionAssert.Contains(net.references, "Mirror");
         }
 

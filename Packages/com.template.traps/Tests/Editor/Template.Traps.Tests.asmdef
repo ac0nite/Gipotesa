@@ -1,6 +1,6 @@
 {
-    "name": "Gipotesa.Traps.Tests",
-    "rootNamespace": "Gipotesa.Traps.Tests",
+    "name": "Template.Traps.Tests",
+    "rootNamespace": "Template.Traps.Tests",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

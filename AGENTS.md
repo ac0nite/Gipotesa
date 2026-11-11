@@ -37,12 +37,12 @@
 ## Проект и проверки
 
 - Unity 6000.3.28f1 (URP), Mirror в Assets/Mirror (.unitypackage), система в embedded-пакете
-  Packages/com.gipotesa.traps (asmdef Gipotesa.Traps.Core/Net/Content/Editor/Tests).
+  Packages/com.template.traps (asmdef Template.Traps.Core/Net/Content/Editor/Tests).
 - `unity projects create` добавляет в manifest com.unity.cinemachine: в проекте он не нужен.
   Mirror (Edgegap) сам добавляет com.unity.nuget.newtonsoft-json.
-- EditMode-тесты: `unity command test run --mode editor --filter Gipotesa.Traps.Tests
+- EditMode-тесты: `unity command test run --mode editor --filter Template.Traps.Tests
   --filter-type Assembly --format json` (вывод NDJSON, по строке на тест).
-- Сборка: `unity command build run --target StandaloneOSX --output-path Builds/<имя>/Gipotesa.app
+- Сборка: `unity command build run --target StandaloneOSX --output-path Builds/<имя>/template.app
   --options '["Development"]' --confirm true`, статус через `unity command build status`.
 - Сцена Assets/Scenes/HostClient.unity: хост в Editor (Play Mode, `NetworkManager.singleton
   .StartHost()`), headless-сборка (`-batchmode -nographics`) подключается клиентом к localhost.

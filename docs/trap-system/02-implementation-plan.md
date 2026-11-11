@@ -7,11 +7,11 @@
 ## 1. Архитектура
 
 ```
-Gipotesa.Traps.Core      plain C#, без Unity-сети: сигналы, связи, ловушка, модули, шина
-Gipotesa.Traps.Net       Mirror: NetworkTrap, NetworkActivator, синхронизация, команды
-Gipotesa.Traps.Content   типы ловушек и активаторов, SO-конфиги, префабы
-Gipotesa.Traps.Editor    инспекторы, гизмо, валидация
-Gipotesa.Traps.Tests     EditMode (ядро). Сеть: автосценарий в двух процессах (раздел 3)
+Template.Traps.Core      plain C#, без Unity-сети: сигналы, связи, ловушка, модули, шина
+Template.Traps.Net       Mirror: NetworkTrap, NetworkActivator, синхронизация, команды
+Template.Traps.Content   типы ловушек и активаторов, SO-конфиги, префабы
+Template.Traps.Editor    инспекторы, гизмо, валидация
+Template.Traps.Tests     EditMode (ядро). Сеть: автосценарий в двух процессах (раздел 3)
 ```
 
 Версии: Unity 6.3 LTS (6000.3.28f1), Mirror 96.11.4 (D13). Mirror ставится в проект отдельно
