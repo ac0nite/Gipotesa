@@ -33,3 +33,18 @@
   трактовка меняет архитектуру или объём, нужен вопрос или явное допущение в сообщении. Сверки
   только со строками оценки (04) и открытыми решениями (05) недостаточно. Этот шаг обязателен и
   в задании reviewer-субагенту.
+
+## Проект и проверки
+
+- Unity 6000.3.28f1 (URP), Mirror в Assets/Mirror (.unitypackage), система в embedded-пакете
+  Packages/com.gipotesa.traps (asmdef Gipotesa.Traps.Core/Net/Content/Editor/Tests).
+- `unity projects create` добавляет в manifest com.unity.cinemachine: в проекте он не нужен.
+  Mirror (Edgegap) сам добавляет com.unity.nuget.newtonsoft-json.
+- EditMode-тесты: `unity command test run --mode editor --filter Gipotesa.Traps.Tests
+  --filter-type Assembly --format json` (вывод NDJSON, по строке на тест).
+- Сборка: `unity command build run --target StandaloneOSX --output-path Builds/<имя>/Gipotesa.app
+  --options '["Development"]' --confirm true`, статус через `unity command build status`.
+- Сцена Assets/Scenes/HostClient.unity: хост в Editor (Play Mode, `NetworkManager.singleton
+  .StartHost()`), headless-сборка (`-batchmode -nographics`) подключается клиентом к localhost.
+- Mirror 96.11.3 пишет в консоль `get_time is not allowed ... NetworkConnection..ctor` при
+  загрузке префабов с NetworkIdentity после domain reload (#4131, исправлено в 96.11.4).
