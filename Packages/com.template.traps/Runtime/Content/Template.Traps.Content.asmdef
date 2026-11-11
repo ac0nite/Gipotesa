@@ -1,14 +1,10 @@
 {
-    "name": "Gipotesa.Traps.Editor",
-    "rootNamespace": "Gipotesa.Traps.Editor",
+    "name": "Template.Traps.Content",
+    "rootNamespace": "Template.Traps.Content",
     "references": [
-        "Gipotesa.Traps.Core",
-        "Gipotesa.Traps.Net",
-        "Gipotesa.Traps.Content"
+        "Template.Traps.Core"
     ],
-    "includePlatforms": [
-        "Editor"
-    ],
+    "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

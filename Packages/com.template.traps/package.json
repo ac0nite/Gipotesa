@@ -1,7 +1,7 @@
 {
-  "name": "com.gipotesa.traps",
+  "name": "com.template.traps",
   "version": "0.1.0",
-  "displayName": "Gipotesa Traps",
+  "displayName": "Template Traps",
   "description": "Сетевая система ловушек и активаторов на Mirror. Mirror ставится в проект отдельно.",
   "unity": "6000.3"
 }

@@ -31,6 +31,7 @@
 - Проект пересоздан `unity projects create` на 6000.3.28f1 (com.unity.template.urp-blank) во временной папке, перенесены Assets, Packages, ProjectSettings. Cinemachine из manifest убран, harness возвращён.
 - На проекте был открыт Editor 6000.6.2f1 (pid 17164): по решению пользователя завершён kill, без сохранения.
 - Mirror 96.11.3 с GitHub (sha256 сверен), импорт через AssetDatabase.ImportPackage. Ошибки #4131 в консоли ожидаемы до 96.11.4.
-- Пакет com.gipotesa.traps: 5 asmdef, LayerDependencyTests 3/3. Пробой проверено: Net из Packages компилируется против Mirror из Assets, Weaver отрабатывает (пробные файлы удалены).
+- Пакет com.template.traps: 5 asmdef, LayerDependencyTests 3/3. Пробой проверено: Net из Packages компилируется против Mirror из Assets, Weaver отрабатывает (пробные файлы удалены).
 - Сцена HostClient: хост в Editor + headless-сборка клиентом, connections=2.
 - Ревью в чистом контексте: Minor (лишние ссылки Tests) исправлен; headlessStartMode=AutoStartClient пересмотреть на этапе 3.
+- Переименование: проект productName = template, пакет com.gipotesa.traps -> com.template.traps, слои Gipotesa.Traps.* -> Template.Traps.* (asmdef, namespace, тесты, docs, AGENTS.md). Тесты 3/3 после переименования.

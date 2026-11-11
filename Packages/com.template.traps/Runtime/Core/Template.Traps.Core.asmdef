@@ -1,10 +1,7 @@
 {
-    "name": "Gipotesa.Traps.Net",
-    "rootNamespace": "Gipotesa.Traps.Net",
-    "references": [
-        "Gipotesa.Traps.Core",
-        "Mirror"
-    ],
+    "name": "Template.Traps.Core",
+    "rootNamespace": "Template.Traps.Core",
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
