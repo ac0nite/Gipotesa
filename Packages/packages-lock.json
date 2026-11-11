@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.ac0nite.devin-harness": {
+      "version": "git@github.com:ac0nite/devin-gamedev-harness.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "6d8ca00d2f646b44da9beddda548b43242bb7323"
+    },
     "com.unity.ai.navigation": {
       "version": "2.0.14",
       "depth": 0,
