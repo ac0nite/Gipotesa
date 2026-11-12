@@ -5,7 +5,14 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "6d8ca00d2f646b44da9beddda548b43242bb7323"
+      "hash": "6103e1737d3226ad1e8602bfa7bbed1cb7c49908"
+    },
+    "com.cysharp.unitask": {
+      "version": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.11",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "2e993ff18f28c931602a07292df0b0804eebef99"
     },
     "com.template.traps": {
       "version": "file:com.template.traps",
