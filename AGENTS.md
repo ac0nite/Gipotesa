@@ -36,8 +36,8 @@
 
 ## Проект и проверки
 
-- Unity 6000.3.28f1 (URP), Mirror в Assets/Mirror (.unitypackage), система в embedded-пакете
-  Packages/com.template.traps (asmdef Template.Traps.Core/Net/Content/Editor/Tests).
+- Unity 6000.3.28f1 (URP), Mirror 96.11.4 в Assets/Mirror (.unitypackage), система в
+  embedded-пакете Packages/com.template.traps (asmdef Template.Traps.Core/Net/Content/Editor/Tests).
 - `unity projects create` добавляет в manifest com.unity.cinemachine: в проекте он не нужен.
   Mirror (Edgegap) сам добавляет com.unity.nuget.newtonsoft-json.
 - EditMode-тесты: `unity command test run --mode editor --filter Template.Traps.Tests
@@ -46,8 +46,6 @@
   --options '["Development"]' --confirm true`, статус через `unity command build status`.
 - Сцена Assets/Scenes/HostClient.unity: хост в Editor (Play Mode, `NetworkManager.singleton
   .StartHost()`), headless-сборка (`-batchmode -nographics`) подключается клиентом к localhost.
-- Mirror 96.11.3 пишет в консоль `get_time is not allowed ... NetworkConnection..ctor` при
-  загрузке префабов с NetworkIdentity после domain reload (#4131, исправлено в 96.11.4).
 - MonoBehaviour из Editor-only сборок пакета (Tests, Editor) нельзя добавить через
   AddComponent (возвращает null, проверено на 6000.3.28f1): тестовые даблы делаем plain C#
   классами интерфейсов, без MonoBehaviour.
