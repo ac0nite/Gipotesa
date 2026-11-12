@@ -48,3 +48,8 @@
   .StartHost()`), headless-сборка (`-batchmode -nographics`) подключается клиентом к localhost.
 - Mirror 96.11.3 пишет в консоль `get_time is not allowed ... NetworkConnection..ctor` при
   загрузке префабов с NetworkIdentity после domain reload (#4131, исправлено в 96.11.4).
+- MonoBehaviour из Editor-only сборок пакета (Tests, Editor) нельзя добавить через
+  AddComponent (возвращает null, проверено на 6000.3.28f1): тестовые даблы делаем plain C#
+  классами интерфейсов, без MonoBehaviour.
+- `unity command test run` не пересобирает сборки: после правок кода сначала
+  `unity recompile --project-path <проект>`.
