@@ -36,3 +36,12 @@
 - Ревью в чистом контексте: Minor (лишние ссылки Tests) исправлен; headlessStartMode=AutoStartClient пересмотреть на этапе 3.
 - Переименование: проект productName = template, пакет com.gipotesa.traps -> com.template.traps, слои Gipotesa.Traps.* -> Template.Traps.* (asmdef, namespace, тесты, docs, AGENTS.md). Тесты 3/3 после переименования.
 - Перед этапом 1: переименовать папку проекта Gipotesa -> template (Editor закрыт, unity open по новому пути, unity status проверить).
+
+## 2026-11-12: trap-system, этап 1 (ядро)
+
+- Ядро в Packages/com.template.traps/Runtime/Core: Trap (FSM Armed/Triggered/Cooldown/Disabled), связи ILink/DirectLink, правила Any/All/Single, TrapActivator как эталонный ISignalSource, модули IDamageModule/IEffectModule/ITargetSelector, TrapEventBus. Часть объёма этапа 2 ушла в этап 1 (IDamageable, IEffectReceiver, события урона/эффекта): без них сигнатуры модулей не собираются.
+- Ревю (process-verify:reviewer, коммит ef9b305): gate passed, Blocker/Major нет.
+- Low исправлены: несогласованность level/edge удержанного сигнала -> HeldSignalPolicy (None/FireOnEnable/RetriggerWhileHeld, D15, решение пользователя: конфигурируемо); Activator -> TrapActivator (коллизия с System.Activator, .meta guid сохранён git mv); закрыты слепые зоны тестов (датчик без связей при keepOwnSensor=false, стимул в Cooldown, оба режима удержанного сигнала); SensorDoesNotRetriggerDuringCooldown переименован по смыслу в SensorRetriggersAfterCooldown.
+- Принято без действий (Info): исключение подписчика шины прерывает TryTrigger (fail-fast, контракт «подписчик не бросает»); событие SignalChangedEvent уходит в шину раньше распространения по связям (зафиксированный порядок); Sensor.Tick работает в Disabled; tickInterval в IEffectReceiver не ассертится (закрыть на этапе 2); ITargetSelector не разделён по семействам целей; SameTickSignalBurst не ловит удаление LastTick-гейта.
+- Проверки: unity recompile (чисто), `unity command test run --mode editor --filter Template.Traps.Tests --filter-type Assembly --format json` -> 29/29 Passed, лог Logs/stage1-editmode-tests.ndjson.
+- Ловушка: Enable() искусственно создавал фронт удержанного сигнала (сброс _linksSatisfied), выход из кулдауна нет: два пути в Armed давали разное поведение. После D15 оба пути идут через AreLinksSatisfied() по флагам политики.

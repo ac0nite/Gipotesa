@@ -2,7 +2,7 @@ using System;
 
 namespace Template.Traps.Core
 {
-    public sealed class Activator : ISignalSource
+    public sealed class TrapActivator : ISignalSource
     {
         private readonly ITrapEventBus _events;
         private bool _isOn;
@@ -11,7 +11,7 @@ namespace Template.Traps.Core
 
         public event Action<SignalChangedEvent> SignalChanged;
 
-        public Activator(ITrapEventBus events)
+        public TrapActivator(ITrapEventBus events)
         {
             _events = events ?? throw new ArgumentNullException(nameof(events));
         }
