@@ -32,6 +32,14 @@ namespace Template.Traps.Net
             _core = new TrapActivator(_root.Events);
         }
 
+        public override void OnStopServer()
+        {
+            if (_root != null)
+            {
+                _root.ServerUnlinkSource(netId);
+            }
+        }
+
         public void ServerSetSignal(bool isOn)
         {
             _core?.SetSignal(isOn);

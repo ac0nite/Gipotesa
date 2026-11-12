@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
@@ -6,6 +7,12 @@ namespace Template.Traps.Net
 {
     public static class MirrorFacade
     {
+        public static event Action<NetworkConnectionToClient> ServerDisconnected
+        {
+            add { NetworkServer.OnDisconnectedEvent += value; }
+            remove { NetworkServer.OnDisconnectedEvent -= value; }
+        }
+
         public static bool ServerActive => NetworkServer.active;
 
         public static bool ClientActive => NetworkClient.active;
@@ -25,6 +32,16 @@ namespace Template.Traps.Net
             return NetworkClient.spawned.Values;
         }
 
+        public static ICollection<NetworkIdentity> ServerSpawned()
+        {
+            return NetworkServer.spawned.Values;
+        }
+
+        public static void ServerDestroy(GameObject spawned)
+        {
+            NetworkServer.Destroy(spawned);
+        }
+
         public static int ServerConnectionCount => NetworkServer.connections.Count;
 
         public static int ServerSpawnedCount => NetworkServer.spawned.Count;
@@ -34,9 +51,5 @@ namespace Template.Traps.Net
             NetworkServer.Spawn(spawned);
         }
 
-        public static void RegisterSpawnable(GameObject prefab)
-        {
-            NetworkClient.RegisterPrefab(prefab);
-        }
     }
 }

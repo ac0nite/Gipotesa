@@ -3,6 +3,7 @@
     "rootNamespace": "Template.Traps.Tests",
     "references": [
         "Template.Traps.Core",
+        "Template.Traps.Net",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
