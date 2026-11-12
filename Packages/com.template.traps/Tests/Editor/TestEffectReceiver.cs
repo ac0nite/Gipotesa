@@ -8,12 +8,15 @@ namespace Template.Traps.Tests
 
         public float LastDuration { get; private set; }
 
+        public float LastTickInterval { get; private set; }
+
         public int Applications { get; private set; }
 
         public void ApplyEffect(string effectId, float duration, float tickInterval)
         {
             LastEffectId = effectId;
             LastDuration = duration;
+            LastTickInterval = tickInterval;
             Applications++;
         }
     }

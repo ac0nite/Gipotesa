@@ -26,7 +26,7 @@ namespace Template.Traps.Tests
             selector.Add(receiver);
             trap.Selector = selector;
             trap.Damage = new TestDamageModule(10f);
-            trap.Effect = new TestEffectModule("slow", 3f, 0.5f);
+            trap.Effect = new EffectModule("slow", 3f, 0.5f);
 
             condition.Stimulate();
 
