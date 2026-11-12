@@ -36,7 +36,7 @@ namespace Template.Traps.Tests
         }
 
         [Test]
-        public void SensorDoesNotRetriggerDuringCooldown()
+        public void SensorRetriggersAfterCooldown()
         {
             var bus = new TrapEventBus();
             var trap = new Trap(SensorOnlyConfig(), bus);
@@ -53,6 +53,39 @@ namespace Template.Traps.Tests
             condition.Stimulate();
             Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
             Assert.That(damageable.Hits, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void SensorStimulusDuringCooldownIsIgnored()
+        {
+            var bus = new TrapEventBus();
+            var trap = new Trap(SensorOnlyConfig(), bus);
+            var condition = new TestCondition();
+            trap.Sensor = condition;
+            var damageable = new TestDamageable();
+            trap.Selector = SelectorWith(damageable);
+            trap.Damage = new TestDamageModule(10f);
+
+            condition.Stimulate();
+            trap.Tick(0.6f);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Cooldown));
+
+            condition.Stimulate();
+            Assert.That(trap.State, Is.EqualTo(TrapState.Cooldown));
+            Assert.That(damageable.Hits, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TrapWithoutLinksFiresFromSensorWithoutKeepSensor()
+        {
+            var bus = new TrapEventBus();
+            var trap = new Trap(new TrapConfig(0.5f, 0.5f, false, new AnyLinkRule()), bus);
+            var condition = new TestCondition();
+            trap.Sensor = condition;
+
+            condition.Stimulate();
+
+            Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
         }
 
         [Test]

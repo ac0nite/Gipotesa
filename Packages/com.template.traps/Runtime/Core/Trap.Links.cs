@@ -67,13 +67,12 @@ namespace Template.Traps.Core
             EvaluateLinks();
         }
 
-        private void EvaluateLinks()
+        private bool AreLinksSatisfied()
         {
             var rule = _config.LinkRule;
             if (rule == null || _sources.Count == 0)
             {
-                _linksSatisfied = false;
-                return;
+                return false;
             }
 
             var active = 0;
@@ -85,7 +84,12 @@ namespace Template.Traps.Core
                 }
             }
 
-            var satisfied = rule.ShouldFire(active, _sources.Count);
+            return rule.ShouldFire(active, _sources.Count);
+        }
+
+        private void EvaluateLinks()
+        {
+            var satisfied = AreLinksSatisfied();
             if (satisfied == _linksSatisfied)
             {
                 return;

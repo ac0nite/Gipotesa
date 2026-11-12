@@ -96,6 +96,11 @@ namespace Template.Traps.Core
                 else
                 {
                     State = TrapState.Armed;
+                    if ((_config.HeldSignalPolicy & HeldSignalPolicy.RetriggerWhileHeld) != 0 && AreLinksSatisfied())
+                    {
+                        TryTrigger();
+                    }
+
                     return;
                 }
             }
@@ -121,8 +126,10 @@ namespace Template.Traps.Core
             }
 
             State = TrapState.Armed;
-            _linksSatisfied = false;
-            EvaluateLinks();
+            if ((_config.HeldSignalPolicy & HeldSignalPolicy.FireOnEnable) != 0 && AreLinksSatisfied())
+            {
+                TryTrigger();
+            }
         }
 
         private void OnSensorActivated()

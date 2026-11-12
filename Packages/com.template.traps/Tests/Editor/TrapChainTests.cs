@@ -68,7 +68,7 @@ namespace Template.Traps.Tests
         public void SameTickSignalBurstIsProcessedOncePerReceiver()
         {
             var bus = new TrapEventBus();
-            var activator = new Activator(bus);
+            var activator = new TrapActivator(bus);
             var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
             var damageable = new TestDamageable();
             trap.Selector = SelectorWith(damageable);

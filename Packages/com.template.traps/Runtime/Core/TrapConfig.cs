@@ -10,12 +10,16 @@ namespace Template.Traps.Core
 
         public ILinkRule LinkRule { get; }
 
-        public TrapConfig(float triggerDuration, float cooldownDuration, bool keepOwnSensor, ILinkRule linkRule)
+        public HeldSignalPolicy HeldSignalPolicy { get; }
+
+        public TrapConfig(float triggerDuration, float cooldownDuration, bool keepOwnSensor, ILinkRule linkRule,
+            HeldSignalPolicy heldSignalPolicy = HeldSignalPolicy.None)
         {
             TriggerDuration = triggerDuration;
             CooldownDuration = cooldownDuration;
             KeepOwnSensor = keepOwnSensor;
             LinkRule = linkRule;
+            HeldSignalPolicy = heldSignalPolicy;
         }
     }
 }

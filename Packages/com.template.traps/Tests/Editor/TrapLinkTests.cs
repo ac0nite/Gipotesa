@@ -9,7 +9,7 @@ namespace Template.Traps.Tests
         public void LinkedTrapInSignalOnlyModeIgnoresOwnSensor()
         {
             var bus = new TrapEventBus();
-            var activator = new Activator(bus);
+            var activator = new TrapActivator(bus);
             var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
             var condition = new TestCondition();
             trap.Sensor = condition;
@@ -26,7 +26,7 @@ namespace Template.Traps.Tests
         public void LinkedTrapWithKeepSensorFiresFromSensorToo()
         {
             var bus = new TrapEventBus();
-            var activator = new Activator(bus);
+            var activator = new TrapActivator(bus);
             var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: true);
             var condition = new TestCondition();
             trap.Sensor = condition;
@@ -40,8 +40,8 @@ namespace Template.Traps.Tests
         public void AllRuleWaitsForEverySource()
         {
             var bus = new TrapEventBus();
-            var first = new Activator(bus);
-            var second = new Activator(bus);
+            var first = new TrapActivator(bus);
+            var second = new TrapActivator(bus);
             var trap = LinkedTrap(bus, new AllLinkRule(), keepOwnSensor: false);
             trap.Connect(new DirectLink(first, trap));
             trap.Connect(new DirectLink(second, trap));
@@ -57,8 +57,8 @@ namespace Template.Traps.Tests
         public void AnyRuleFiresOnFirstActiveSource()
         {
             var bus = new TrapEventBus();
-            var first = new Activator(bus);
-            var second = new Activator(bus);
+            var first = new TrapActivator(bus);
+            var second = new TrapActivator(bus);
             var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
             trap.Connect(new DirectLink(first, trap));
             trap.Connect(new DirectLink(second, trap));
@@ -71,7 +71,7 @@ namespace Template.Traps.Tests
         public void SignalTurningOffDoesNotRetriggerUntilNewEdge()
         {
             var bus = new TrapEventBus();
-            var activator = new Activator(bus);
+            var activator = new TrapActivator(bus);
             var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
             trap.Connect(new DirectLink(activator, trap));
 
@@ -90,8 +90,8 @@ namespace Template.Traps.Tests
         {
             var bus = new TrapEventBus();
             var trap = LinkedTrap(bus, new SingleLinkRule(), keepOwnSensor: false);
-            var first = new Activator(bus);
-            var second = new Activator(bus);
+            var first = new TrapActivator(bus);
+            var second = new TrapActivator(bus);
 
             Assert.That(trap.Connect(new DirectLink(first, trap)), Is.True);
             Assert.That(trap.Connect(new DirectLink(second, trap)), Is.False);
@@ -103,7 +103,7 @@ namespace Template.Traps.Tests
             var bus = new TrapEventBus();
             var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
             var other = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
-            var activator = new Activator(bus);
+            var activator = new TrapActivator(bus);
 
             Assert.That(trap.Connect(new DirectLink(activator, other)), Is.False);
         }
@@ -113,7 +113,7 @@ namespace Template.Traps.Tests
         {
             var bus = new TrapEventBus();
             var trap = new Trap(new TrapConfig(0.5f, 0.5f, true, null), bus);
-            var activator = new Activator(bus);
+            var activator = new TrapActivator(bus);
 
             Assert.That(trap.Connect(new DirectLink(activator, trap)), Is.False);
         }
@@ -122,8 +122,8 @@ namespace Template.Traps.Tests
         public void DisconnectStopsSignalsAndDropsSourceState()
         {
             var bus = new TrapEventBus();
-            var first = new Activator(bus);
-            var second = new Activator(bus);
+            var first = new TrapActivator(bus);
+            var second = new TrapActivator(bus);
             var trap = LinkedTrap(bus, new AllLinkRule(), keepOwnSensor: false);
             var firstLink = new DirectLink(first, trap);
             var secondLink = new DirectLink(second, trap);
@@ -147,8 +147,8 @@ namespace Template.Traps.Tests
         public void EnableWithActiveSignalFiresImmediately()
         {
             var bus = new TrapEventBus();
-            var activator = new Activator(bus);
-            var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
+            var activator = new TrapActivator(bus);
+            var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false, HeldSignalPolicy.FireOnEnable);
             trap.Connect(new DirectLink(activator, trap));
             activator.SetSignal(true);
             Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
@@ -161,10 +161,74 @@ namespace Template.Traps.Tests
         }
 
         [Test]
+        public void EnableWithHeldSignalDoesNotFireWithoutPolicy()
+        {
+            var bus = new TrapEventBus();
+            var activator = new TrapActivator(bus);
+            var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
+            trap.Connect(new DirectLink(activator, trap));
+            activator.SetSignal(true);
+            trap.Tick(1.0f);
+
+            trap.Disable();
+            trap.Enable();
+
+            Assert.That(trap.State, Is.EqualTo(TrapState.Armed));
+        }
+
+        [Test]
+        public void HeldSignalDoesNotRetriggerAfterCooldown()
+        {
+            var bus = new TrapEventBus();
+            var activator = new TrapActivator(bus);
+            var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
+            var damageable = new TestDamageable();
+            var selector = new TestSelector();
+            selector.Add(damageable);
+            trap.Selector = selector;
+            trap.Damage = new TestDamageModule(10f);
+            trap.Connect(new DirectLink(activator, trap));
+
+            activator.SetSignal(true);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
+
+            trap.Tick(1.0f);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Armed));
+
+            trap.Tick(1.0f);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Armed));
+            Assert.That(damageable.Hits, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void HeldSignalRetriggersAfterCooldownWhenPolicyAllows()
+        {
+            var bus = new TrapEventBus();
+            var activator = new TrapActivator(bus);
+            var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false, HeldSignalPolicy.RetriggerWhileHeld);
+            var damageable = new TestDamageable();
+            var selector = new TestSelector();
+            selector.Add(damageable);
+            trap.Selector = selector;
+            trap.Damage = new TestDamageModule(10f);
+            trap.Connect(new DirectLink(activator, trap));
+
+            activator.SetSignal(true);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
+
+            trap.Tick(1.0f);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
+            Assert.That(damageable.Hits, Is.EqualTo(2));
+
+            trap.Tick(1.0f);
+            Assert.That(damageable.Hits, Is.EqualTo(3));
+        }
+
+        [Test]
         public void NewlyConnectedTrapSeesCurrentSignalState()
         {
             var bus = new TrapEventBus();
-            var activator = new Activator(bus);
+            var activator = new TrapActivator(bus);
             activator.SetSignal(true);
             var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
 
@@ -173,9 +237,10 @@ namespace Template.Traps.Tests
             Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
         }
 
-        private static Trap LinkedTrap(ITrapEventBus bus, ILinkRule rule, bool keepOwnSensor)
+        private static Trap LinkedTrap(ITrapEventBus bus, ILinkRule rule, bool keepOwnSensor,
+            HeldSignalPolicy heldSignalPolicy = HeldSignalPolicy.None)
         {
-            return new Trap(new TrapConfig(0.5f, 0.5f, keepOwnSensor, rule), bus);
+            return new Trap(new TrapConfig(0.5f, 0.5f, keepOwnSensor, rule, heldSignalPolicy), bus);
         }
     }
 }
