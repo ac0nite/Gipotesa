@@ -117,13 +117,14 @@ namespace Template.Traps.Tests
             trap.Sensor = condition;
             var receiver = new TestEffectReceiver();
             trap.Selector = SelectorWith(receiver);
-            trap.Effect = new TestEffectModule("poison", 5f, 1f);
+            trap.Effect = new EffectModule("poison", 5f, 1f);
 
             condition.Stimulate();
 
             Assert.That(receiver.Applications, Is.EqualTo(1));
             Assert.That(receiver.LastEffectId, Is.EqualTo("poison"));
             Assert.That(receiver.LastDuration, Is.EqualTo(5f));
+            Assert.That(receiver.LastTickInterval, Is.EqualTo(1f));
         }
 
         private static TestSelector SelectorWith(IDamageable damageable)
