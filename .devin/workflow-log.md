@@ -58,3 +58,10 @@
 - Проверки: unity recompile (чисто), `unity command test run --mode editor --filter Template.Traps.Tests --filter-type Assembly --format json` -> 45/45 Passed, лог Logs/stage2-editmode-tests.ndjson. Аллокационный тест расширен: EffectReceiver.Tick с тикающим эффектом внутри Is.Not.AllocatingGCMemory().
 - Pending этапа 1 закрыт: tickInterval ассертится (TrapFireTests.EffectModuleAppliesEffectToReceiver, LastTickInterval в TestEffectReceiver).
 - Аудит guard'ов по диффу этапа 2: мёртвых нет, degrade/remove не требуется. Все throw на границах (ctor EffectReceiver/EffectModule, параметры ApplyEffect) и под Assert.Throws; index < 0 в RemoveEffect это Try-API. IsActive/RemoveEffect с null возвращают false, а не бросают: осознанная асимметрия Try-API. Tick(deltaTime < 0) не валидируется, как и Trap.Tick.
+
+## 2026-11-12: подключён UniTask
+
+- Решение пользователя: async-фреймворк проекта это UniTask. Правило в AGENTS.md: Coroutine и async Task не использовать, спорное спрашивать. Core остаётся чистым синхронным C#.
+- manifest: `"com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.11"`. Ловушка: путь из скилла `src/UniTask/Assets/UniTask` на теге 2.5.11 не существует (pathspec error), пакет живёт в `src/UniTask/Assets/Plugins/UniTask`.
+- Установка: `unity command package add --name <git-url> --confirm true --wait true` (package resolve сам новую git-зависимость не дотянул). recompile чисто, recompile_status без ошибок.
+- Если asmdef пакета позже сошлётся на UniTask, он станет зависимостью поставки: в README (этап 8) рядом с Mirror добавить шаг установки.

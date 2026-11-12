@@ -53,3 +53,7 @@
   классами интерфейсов, без MonoBehaviour.
 - `unity command test run` не пересобирает сборки: после правок кода сначала
   `unity recompile --project-path <проект>`.
+- Async: только UniTask (com.cysharp.unitask 2.5.11 в manifest). Coroutine
+  (StartCoroutine, IEnumerator-ожидания) и async Task (Task.Delay, Task.Run,
+  async Task-методы) не использовать. Спорный случай: сначала спросить
+  пользователя, потом писать код.
