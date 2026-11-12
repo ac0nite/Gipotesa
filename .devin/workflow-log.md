@@ -35,3 +35,4 @@
 - Сцена HostClient: хост в Editor + headless-сборка клиентом, connections=2.
 - Ревью в чистом контексте: Minor (лишние ссылки Tests) исправлен; headlessStartMode=AutoStartClient пересмотреть на этапе 3.
 - Переименование: проект productName = template, пакет com.gipotesa.traps -> com.template.traps, слои Gipotesa.Traps.* -> Template.Traps.* (asmdef, namespace, тесты, docs, AGENTS.md). Тесты 3/3 после переименования.
+- Перед этапом 1: переименовать папку проекта Gipotesa -> template (Editor закрыт, unity open по новому пути, unity status проверить).
