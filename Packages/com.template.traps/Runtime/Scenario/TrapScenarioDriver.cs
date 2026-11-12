@@ -13,6 +13,7 @@ namespace Template.Traps.Scenario
         [SerializeField] private GameObject _activatorPrefab;
         [SerializeField] private float _spawnAt = 1f;
         [SerializeField] private float _signalAt = 5f;
+        [SerializeField] private float _phaseOnAt = 4f;
         [SerializeField] private float _duration = 20f;
         [SerializeField] private float _timeout = 12f;
 
@@ -22,10 +23,22 @@ namespace Template.Traps.Scenario
         private bool _triggered;
         private bool _spawned;
         private bool _signalled;
-        private bool _linkSent;
+        private bool _despawned;
+        private bool _phaseOff;
+        private bool _phaseOn;
+        private bool _ready;
+        private bool _placed;
+        private int _step;
+        private float _sentAt = -1f;
+        private float _stepSince;
+        private uint _act1NetId;
+        private uint _act2NetId;
+        private uint _farNetId;
         private float _diagAt;
         private NetworkTrap _trap;
         private NetworkActivator _activator;
+        private NetworkActivator _activator2;
+        private TrapPlacer _placer;
 
         private void Awake()
         {
@@ -38,11 +51,10 @@ namespace Template.Traps.Scenario
 
             _spawnAt = ScenarioArgs.Get("-trapSpawnAt", _spawnAt);
             _signalAt = ScenarioArgs.Get("-trapSignalAt", _signalAt);
+            _phaseOnAt = ScenarioArgs.Get("-trapPhaseOnAt", _phaseOnAt);
             _duration = ScenarioArgs.Get("-trapDuration", _duration);
             _timeout = ScenarioArgs.Get("-trapTimeout", _timeout);
             ApplyLatency();
-            MirrorFacade.RegisterSpawnable(_trapPrefab);
-            MirrorFacade.RegisterSpawnable(_activatorPrefab);
         }
 
         private void Start()
@@ -82,9 +94,13 @@ namespace Template.Traps.Scenario
             }
         }
 
-        private GameObject Spawn(GameObject prefab)
+        private Vector3 FarPlace => new Vector3(_root.MaxCommandDistance * 3f, 0f, 0f);
+
+        private float FarX => _root.MaxCommandDistance * 1.5f;
+
+        private GameObject Spawn(GameObject prefab, Vector3 position)
         {
-            var spawned = Instantiate(prefab);
+            var spawned = Instantiate(prefab, position, Quaternion.identity);
             var network = spawned.GetComponent<NetworkBehaviour>();
             if (network is NetworkTrap trap)
             {

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Template.Traps.Net
 {
     [RequireComponent(typeof(NetworkIdentity))]
-    public sealed class NetworkTrap : NetworkBehaviour
+    public sealed partial class NetworkTrap : NetworkBehaviour
     {
         [SerializeField] private TrapsRoot _root;
         [SerializeField] private float _triggerDuration = 0.25f;
@@ -57,52 +57,13 @@ namespace Template.Traps.Net
 
         public override void OnStopServer()
         {
+            DisconnectSources();
+
             if (_root != null)
             {
+                _root.ServerUnlinkSource(netId);
                 _root.Events.Unsubscribe<TrapTriggeredEvent>(OnTrapTriggered);
             }
-        }
-
-        [Command(requiresAuthority = false)]
-        public void CmdLink(uint sourceNetId)
-        {
-            if (_trap == null || _linksBySource.ContainsKey(sourceNetId))
-            {
-                return;
-            }
-
-            if (!MirrorFacade.TryGetServerSpawned(sourceNetId, out var identity))
-            {
-                return;
-            }
-
-            var source = FindSignalSource(identity);
-            if (source == null)
-            {
-                return;
-            }
-
-            var link = new DirectLink(source, _trap);
-            if (!_trap.Connect(link))
-            {
-                return;
-            }
-
-            _linksBySource[sourceNetId] = link;
-            _linkSourceIds.Add(sourceNetId);
-        }
-
-        [Command(requiresAuthority = false)]
-        public void CmdUnlink(uint sourceNetId)
-        {
-            if (_trap == null || !_linksBySource.TryGetValue(sourceNetId, out var link))
-            {
-                return;
-            }
-
-            _trap.Disconnect(link);
-            _linksBySource.Remove(sourceNetId);
-            _linkSourceIds.Remove(sourceNetId);
         }
 
         private void Update()
@@ -160,18 +121,6 @@ namespace Template.Traps.Net
             }
 
             return new TrapConfig(_triggerDuration, _cooldownDuration, _keepOwnSensor, rule, _heldSignalPolicy);
-        }
-
-        private static ISignalSource FindSignalSource(NetworkIdentity identity)
-        {
-            var activator = identity.GetComponent<NetworkActivator>();
-            if (activator != null)
-            {
-                return activator.SignalSource;
-            }
-
-            var trap = identity.GetComponent<NetworkTrap>();
-            return trap != null ? trap.SignalSource : null;
         }
     }
 }

@@ -1,4 +1,3 @@
-using Template.Traps.Core;
 using Template.Traps.Net;
 
 namespace Template.Traps.Scenario
@@ -7,29 +6,22 @@ namespace Template.Traps.Scenario
     {
         private void TickClient()
         {
-            if (!MirrorFacade.ClientActive)
+            if (MirrorFacade.ClientActive)
             {
-                if (_time > _timeout)
+                LogClientDiag();
+
+                if (_role == "late")
                 {
-                    Finish(false);
+                    TickLateClient();
                 }
-
-                return;
-            }
-
-            if (_time >= _diagAt)
-            {
-                _diagAt = _time + 2f;
-                Log($"connected={Mirror.NetworkClient.isConnected} ready={Mirror.NetworkClient.ready} spawned={MirrorFacade.ClientSpawned().Count} trapId={_trap?.netId} actId={_activator?.netId}");
-            }
-
-            if (_trap == null || _activator == null)
-            {
-                FindSpawned();
-            }
-            else
-            {
-                TickConnected();
+                else if (!_ready)
+                {
+                    TryBegin();
+                }
+                else
+                {
+                    TickMain();
+                }
             }
 
             if (_time > _timeout)
@@ -38,62 +30,66 @@ namespace Template.Traps.Scenario
             }
         }
 
-        private void TickConnected()
+        private void LogClientDiag()
         {
+            if (_time < _diagAt)
+            {
+                return;
+            }
+
+            _diagAt = _time + 2f;
+            Log($"connected={Mirror.NetworkClient.isConnected} ready={Mirror.NetworkClient.ready} spawned={MirrorFacade.ClientSpawned().Count} trapId={_trap?.netId} actId={_activator?.netId}");
+        }
+
+        private void TickLateClient()
+        {
+            if (_trap == null || _activator == null)
+            {
+                FindSpawned();
+                return;
+            }
+
             if (_trap.netId == 0 || _activator.netId == 0)
             {
                 return;
             }
 
-            if (_role == "late")
-            {
-                TickLate();
-                return;
-            }
-
-            TickMain();
-        }
-
-        private void TickLate()
-        {
-            if (HasLink())
+            if (AnyTrapHasLink(_activator.netId))
             {
                 Finish(true);
             }
+        }
+
+        private void TryBegin()
+        {
+            FindSpawned();
+            if (_trap == null || _activator == null || _activator2 == null || _placer == null
+                || _trap.netId == 0 || _activator.netId == 0 || _activator2.netId == 0 || _placer.netId == 0)
+            {
+                return;
+            }
+
+            _act1NetId = _activator.netId;
+            _act2NetId = _activator2.netId;
+            _ready = true;
+            _stepSince = _time;
+            Log($"objects trap={_trap.netId} act1={_act1NetId} act2={_act2NetId} placer={_placer.netId}");
         }
 
         private void TickMain()
         {
-            if (!_linkSent)
+            if (SelfLinkVisible() || FarSpawnVisible())
             {
-                _linkSent = true;
-                _trap.CmdLink(_activator.netId);
-                Log("link sent");
-            }
-
-            if (_trap.SyncedState != TrapState.Triggered)
-            {
+                Finish(false);
                 return;
             }
 
-            if (_trap.LastVisualTriggerId > 0)
-            {
-                Log($"visual id={_trap.LastVisualTriggerId}");
-                Finish(true);
-            }
+            StepTick();
         }
 
-        private bool HasLink()
+        private bool SelfLinkVisible()
         {
-            foreach (var sourceId in _trap.LinkSourceIds)
-            {
-                if (sourceId == _activator.netId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return HasLink(_trap.netId);
         }
 
         private void FindSpawned()
@@ -105,10 +101,31 @@ namespace Template.Traps.Scenario
                     _trap = identity.GetComponent<NetworkTrap>();
                 }
 
-                if (_activator == null)
+                if (_placer == null)
                 {
-                    _activator = identity.GetComponent<NetworkActivator>();
+                    _placer = identity.GetComponent<TrapPlacer>();
                 }
+
+                var activator = identity.GetComponent<NetworkActivator>();
+                if (activator != null)
+                {
+                    ConsiderActivator(activator);
+                }
+            }
+        }
+
+        private void ConsiderActivator(NetworkActivator activator)
+        {
+            if (_activator == null || activator.netId < _activator.netId)
+            {
+                _activator2 = _activator;
+                _activator = activator;
+                return;
+            }
+
+            if (_activator2 == null || activator.netId < _activator2.netId)
+            {
+                _activator2 = activator;
             }
         }
     }
