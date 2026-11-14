@@ -6,13 +6,13 @@ namespace Template.Traps.Editor
 {
     internal static class TrapInspectorSections
     {
-        private static readonly List<TrapIssue> Issues = new List<TrapIssue>();
+        private static readonly List<TrapIssue> _issues = new List<TrapIssue>();
 
         public static void Draw(Component target)
         {
             DrawIssues(target);
 
-            if (!Application.isPlaying)
+            if (!Application.isPlaying || !TrapStateReport.HasState(target))
             {
                 return;
             }
@@ -29,8 +29,8 @@ namespace Template.Traps.Editor
 
         private static void DrawIssues(Component target)
         {
-            TrapConfigValidator.Collect(target.gameObject, Issues);
-            foreach (var issue in Issues)
+            TrapConfigValidator.Collect(target.gameObject, _issues);
+            foreach (var issue in _issues)
             {
                 EditorGUILayout.HelpBox(issue.Text, issue.Level);
             }

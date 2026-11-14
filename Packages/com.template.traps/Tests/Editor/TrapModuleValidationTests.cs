@@ -41,6 +41,17 @@ namespace Template.Traps.Tests
         }
 
         [Test]
+        public void ModuleWithoutProfileIsFlagged()
+        {
+            var spec = _d.Create<EffectSpec>("gas");
+
+            _d.Collect(spec.gameObject);
+
+            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(i =>
+                i.Level == MessageType.Error && i.Text.Contains("TrapProfile")));
+        }
+
+        [Test]
         public void EffectSpecWithInvalidEffectConfigIsFlagged()
         {
             var spec = _d.Create<EffectSpec>("gas");

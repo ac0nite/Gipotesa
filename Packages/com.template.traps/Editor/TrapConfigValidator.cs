@@ -16,7 +16,8 @@ namespace Template.Traps.Editor
                 return;
             }
 
-            var sceneObject = !EditorUtility.IsPersistent(host);
+            var sceneObject = !EditorUtility.IsPersistent(host)
+                && UnityEditor.SceneManagement.PrefabStageUtility.GetPrefabStage(host) == null;
             var trap = host.GetComponent<NetworkTrap>();
             var trapProfile = trap != null ? Field<TrapProfile>(trap, "_profile") : null;
 
@@ -54,9 +55,15 @@ namespace Template.Traps.Editor
             }
 
             CheckRoot(placer, "_root", sceneObject, issues);
-            if (Field<GameObject>(placer, "_trapPrefab") == null)
+            var prefab = Field<GameObject>(placer, "_trapPrefab");
+            if (prefab == null)
             {
                 Add(issues, MessageType.Error, $"{nameof(TrapPlacer)}: trap prefab is not set");
+            }
+            else if (prefab.GetComponent<NetworkTrap>() == null)
+            {
+                Add(issues, MessageType.Error,
+                    $"{nameof(TrapPlacer)}: trap prefab has no {nameof(NetworkTrap)}");
             }
         }
 
@@ -142,7 +149,7 @@ namespace Template.Traps.Editor
                 return null;
             }
 
-            if (trap != null && profile != trapProfile)
+            if (trap != null && trapProfile != null && profile != trapProfile)
             {
                 Add(issues, MessageType.Error,
                     $"{module.GetType().Name}: {nameof(TrapProfile)} differs from the one on {nameof(NetworkTrap)}");
