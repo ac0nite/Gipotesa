@@ -56,6 +56,22 @@ namespace Template.Traps.Net
             ServerUnlink(sourceNetId);
         }
 
+        public bool ServerLink(uint sourceNetId)
+        {
+            if (_trap == null || sourceNetId == netId)
+            {
+                return false;
+            }
+
+            if (!TryResolveSource(sourceNetId, out _, out var source))
+            {
+                return false;
+            }
+
+            ConnectSource(sourceNetId, source);
+            return _linksBySource.ContainsKey(sourceNetId);
+        }
+
         public void ServerUnlink(uint sourceNetId)
         {
             if (_trap == null || !_linksBySource.TryGetValue(sourceNetId, out var link))

@@ -2,7 +2,8 @@
     "name": "Template.Traps.Content",
     "rootNamespace": "Template.Traps.Content",
     "references": [
-        "Template.Traps.Core"
+        "Template.Traps.Core",
+        "Template.Traps.Net"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
