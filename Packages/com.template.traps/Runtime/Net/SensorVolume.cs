@@ -152,17 +152,18 @@ namespace Template.Traps.Net
             }
 
             var sphere = _volume as SphereCollider;
-            if (sphere == null)
+            if (sphere != null)
             {
+                var scale = transform.lossyScale;
+                var maxScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+                foreach (var hit in Physics.OverlapSphere(transform.TransformPoint(sphere.center), sphere.radius * maxScale))
+                {
+                    Admit(hit);
+                }
                 return;
             }
 
-            var scale = transform.lossyScale;
-            var maxScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
-            foreach (var hit in Physics.OverlapSphere(transform.TransformPoint(sphere.center), sphere.radius * maxScale))
-            {
-                Admit(hit);
-            }
+            Debug.LogWarning($"{nameof(SensorVolume)} on {name}: occupant seeding needs a BoxCollider or SphereCollider on the same object", this);
         }
 
         private void Admit(Collider other)
