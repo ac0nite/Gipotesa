@@ -10,12 +10,8 @@ namespace Template.Traps.Net
     public sealed partial class NetworkTrap : NetworkBehaviour
     {
         [SerializeField] private TrapsRoot _root;
-        [SerializeField] private float _triggerDuration = 0.25f;
-        [SerializeField] private float _cooldownDuration = 2f;
-        [SerializeField] private bool _keepOwnSensor;
-        [SerializeField] private LinkRuleKind _linkRule = LinkRuleKind.Any;
-        [SerializeField] private int _maxLinks = 8;
-        [SerializeField] private HeldSignalPolicy _heldSignalPolicy;
+        [SerializeField] private TrapProfile _profile;
+        [SerializeField] private NetworkIdentity[] _initialSources;
 
         [SyncVar] private TrapState _syncedState = TrapState.Armed;
         [SyncVar] private bool _isOn;
@@ -24,6 +20,8 @@ namespace Template.Traps.Net
         private readonly Dictionary<uint, ILink> _linksBySource = new Dictionary<uint, ILink>();
         private Trap _trap;
         private int _triggerSerial;
+        private bool _linksInitialized;
+        private float _linkDeadline;
 
         public TrapState SyncedState => _syncedState;
 
@@ -32,6 +30,8 @@ namespace Template.Traps.Net
         public IReadOnlyList<uint> LinkSourceIds => _linkSourceIds;
 
         public ISignalSource SignalSource => _trap;
+
+        public TrapProfile Profile => _profile;
 
         public int LastVisualTriggerId { get; private set; }
 
@@ -51,6 +51,10 @@ namespace Template.Traps.Net
             }
 
             _trap = new Trap(BuildConfig(), _root.Events);
+            _trap.Sensor = GetComponent<ITriggerCondition>();
+            _trap.Selector = GetComponent<ITargetSelector>();
+            _trap.Damage = GetComponent<IDamageModule>();
+            _trap.Effect = GetComponent<IEffectModule>();
             _root.Events.Subscribe<TrapTriggeredEvent>(OnTrapTriggered);
             _syncedState = _trap.State;
         }
@@ -73,6 +77,11 @@ namespace Template.Traps.Net
                 return;
             }
 
+            if (!_linksInitialized)
+            {
+                LinkInitialSources();
+            }
+
             _trap.Tick(Time.deltaTime);
 
             if (_syncedState != _trap.State)
@@ -83,6 +92,40 @@ namespace Template.Traps.Net
             if (_isOn != _trap.IsOn)
             {
                 _isOn = _trap.IsOn;
+            }
+        }
+
+        private void LinkInitialSources()
+        {
+            if (_initialSources == null || _initialSources.Length == 0)
+            {
+                _linksInitialized = true;
+                return;
+            }
+
+            if (_linkDeadline == 0f)
+            {
+                _linkDeadline = Time.time + 5f;
+            }
+
+            var done = true;
+            var failed = 0;
+            foreach (var source in _initialSources)
+            {
+                if (source != null && !ServerLink(source.netId))
+                {
+                    done = false;
+                    failed++;
+                }
+            }
+
+            if (done || Time.time >= _linkDeadline)
+            {
+                if (!done)
+                {
+                    Debug.LogWarning($"{nameof(NetworkTrap)} on {name}: failed to link {failed} initial source(s)", this);
+                }
+                _linksInitialized = true;
             }
         }
 
@@ -106,21 +149,27 @@ namespace Template.Traps.Net
 
         private TrapConfig BuildConfig()
         {
+            if (_profile == null)
+            {
+                return new TrapConfig(0.25f, 2f, false, new AnyLinkRule(8));
+            }
+
             ILinkRule rule;
-            switch (_linkRule)
+            switch (_profile.LinkRule)
             {
                 case LinkRuleKind.All:
-                    rule = new AllLinkRule(_maxLinks);
+                    rule = new AllLinkRule(_profile.MaxLinks);
                     break;
                 case LinkRuleKind.Single:
                     rule = new SingleLinkRule();
                     break;
                 default:
-                    rule = new AnyLinkRule(_maxLinks);
+                    rule = new AnyLinkRule(_profile.MaxLinks);
                     break;
             }
 
-            return new TrapConfig(_triggerDuration, _cooldownDuration, _keepOwnSensor, rule, _heldSignalPolicy);
+            return new TrapConfig(_profile.TriggerDuration, _profile.CooldownDuration,
+                _profile.KeepOwnSensor, rule, _profile.HeldSignalPolicy);
         }
     }
 }
