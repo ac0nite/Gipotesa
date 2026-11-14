@@ -8,11 +8,14 @@ namespace Template.Traps.Net
         [SerializeField] private LayerMask _layers = -1;
         [SerializeField] private float _minSpeed;
         [SerializeField] private float _minMass;
+        [SerializeField] private WeightMode _weightMode;
 
         public LayerMask Layers => _layers;
 
         public float MinSpeed => _minSpeed;
 
         public float MinMass => _minMass;
+
+        public WeightMode WeightMode => _weightMode;
     }
 }

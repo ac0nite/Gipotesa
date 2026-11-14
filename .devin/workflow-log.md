@@ -126,3 +126,10 @@
 - Info без действий: семантика фронта занятости (стоящий occupant не ретриггерирует зону урона); вес считается по одному rigidbody, а не суммарно; размещение SO-типов в Net вынуждено направлением зависимости; _assetId:0 в ScenarioTrap.prefab - сериализационный churn, Mirror перезаписывает при обработке.
 - Проверки: recompile чисто; EditMode 51/51 Passed (Logs/stage5-tests2.txt, ndjson); билд Builds/trap-scenario -> Succeeded, 0 errors; автосценарий TRAP SCENARIO RUN PASS на localhost.conf (Logs/trap-scenario-localhost2) и localhost-latency.conf (Logs/trap-scenario-latency2) после правок ревью.
 - Запреты: deprecated Mirror API не найдено (grep по таблице rules), Mirror-статики только в MirrorFacade, корутин/Task/ThrowIfNull/legacy Input нет, новых интерфейсов нет (11 как было).
+
+## 2026-11-14: trap-system, гибкий весовой датчик (дополнение к этапу 5)
+
+- По запросу пользователя реализовано гибкое решение веса. SensorProfile: _weightMode (AnySingle/SumOccupants) поверх _minMass. SensorVolume: проверка веса перенесена из Admits в Refresh, occupant кэширует Weight при входе (WeightSource из parent-цепочки, fallback на attachedRigidbody.mass, иначе 0). WeightMode=AnySingle сохраняет старую семантику; SumOccupants суммирует вес квалифицированных жильцов.
+- Новые типы Net: WeightMode (enum), WeightSource (MonoBehaviour: _weight + флаг _useRigidbodyMass для чтения массы тела).
+- WeightPlate.asset переведён на SumOccupants (порог 5): два предмета по 3 кг давят плиту, один нет. CC без маркера весит 0, CC с WeightSource(75) нажимает.
+- Проверки: recompile чисто; EditMode 51/51 Passed (Logs/stage5-weight-tests.txt); живая проверка Play Mode на TrapsDemo (ручной StartHost): тяжёлый предмет on, пустая плита off, 3+3 кг on, один 3 кг off, голый CC off, CC+WeightSource on. Автосценарий не гонялся: сценарные префабы SensorVolume не используют, сетевых членов в новом коде нет.

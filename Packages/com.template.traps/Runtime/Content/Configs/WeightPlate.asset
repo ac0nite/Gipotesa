@@ -17,3 +17,4 @@ MonoBehaviour:
     m_Bits: 4294967295
   _minSpeed: 0
   _minMass: 5
+  _weightMode: 1

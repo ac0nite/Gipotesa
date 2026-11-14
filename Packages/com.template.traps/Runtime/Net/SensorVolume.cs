@@ -12,6 +12,7 @@ namespace Template.Traps.Net
             public Collider Collider;
             public Vector3 LastPosition;
             public float Speed;
+            public float Weight;
         }
 
         [SerializeField] private SensorProfile _profile;
@@ -95,17 +96,29 @@ namespace Template.Traps.Net
         {
             _occupants.RemoveAll(o => o.Collider == null);
 
-            var occupied = false;
+            var anyQualified = false;
+            var weightSum = 0f;
+            var weightMax = 0f;
             foreach (var occupant in _occupants)
             {
                 var position = occupant.Collider.transform.position;
                 occupant.Speed = (position - occupant.LastPosition).magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
                 occupant.LastPosition = position;
-                if (occupant.Speed >= MinSpeed)
+                if (!Qualified(occupant))
                 {
-                    occupied = true;
+                    continue;
+                }
+
+                anyQualified = true;
+                weightSum += occupant.Weight;
+                if (occupant.Weight > weightMax)
+                {
+                    weightMax = occupant.Weight;
                 }
             }
+
+            var occupied = anyQualified &&
+                (SumWeight ? weightSum >= MinMass : weightMax >= MinMass);
 
             if (occupied == _occupied)
             {
@@ -167,10 +180,15 @@ namespace Template.Traps.Net
                 }
             }
 
+            var weightSource = other.GetComponentInParent<WeightSource>();
+            var weight = weightSource != null ? weightSource.Weight
+                : other.attachedRigidbody != null ? other.attachedRigidbody.mass : 0f;
+
             _occupants.Add(new Occupant
             {
                 Collider = other,
                 LastPosition = other.transform.position,
+                Weight = weight,
             });
         }
 
@@ -181,13 +199,8 @@ namespace Template.Traps.Net
                 return false;
             }
 
-            var body = other.attachedRigidbody;
-            if (body == null && other.GetComponentInParent<CharacterController>() == null)
-            {
-                return false;
-            }
-
-            return MinMass <= 0f || (body != null && body.mass >= MinMass);
+            return other.attachedRigidbody != null ||
+                other.GetComponentInParent<CharacterController>() != null;
         }
 
         private bool Qualified(Occupant occupant)
@@ -198,6 +211,8 @@ namespace Template.Traps.Net
         private float MinSpeed => _profile != null ? _profile.MinSpeed : 0f;
 
         private float MinMass => _profile != null ? _profile.MinMass : 0f;
+
+        private bool SumWeight => _profile != null && _profile.WeightMode == WeightMode.SumOccupants;
 
         private LayerMask Layers => _profile != null ? _profile.Layers : -1;
     }
