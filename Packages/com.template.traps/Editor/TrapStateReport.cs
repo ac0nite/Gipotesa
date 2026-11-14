@@ -6,6 +6,13 @@ namespace Template.Traps.Editor
 {
     public static class TrapStateReport
     {
+        public static bool HasState(Component component)
+        {
+            return component is NetworkTrap || component is NetworkActivator
+                || component is SensorVolume || component is TrapTarget
+                || component is NetworkBehaviour;
+        }
+
         public static string Build(Component component)
         {
             if (component == null)
@@ -13,6 +20,17 @@ namespace Template.Traps.Editor
                 return "no component";
             }
 
+            var known = BuildKnown(component);
+            if (known != null)
+            {
+                return known;
+            }
+
+            return component is NetworkBehaviour net ? NetSide(net) : "no runtime state";
+        }
+
+        private static string BuildKnown(Component component)
+        {
             if (component is NetworkTrap trap)
             {
                 return $"{NetSide(trap)} state={trap.SyncedState} on={trap.IsOn} "
@@ -34,12 +52,7 @@ namespace Template.Traps.Editor
                 return $"{NetSide(target)} health={target.Health} effects={target.ActiveEffects.Count}";
             }
 
-            if (component is NetworkBehaviour net)
-            {
-                return NetSide(net);
-            }
-
-            return "no runtime state";
+            return null;
         }
 
         private static string NetSide(NetworkBehaviour net)

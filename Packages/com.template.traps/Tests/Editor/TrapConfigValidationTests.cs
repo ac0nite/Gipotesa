@@ -36,6 +36,7 @@ namespace Template.Traps.Tests
             try
             {
                 var prefab = PrefabUtility.SaveAsPrefabAsset(host, path);
+                Assert.That(prefab, Is.Not.Null);
 
                 _d.Collect(prefab);
 
@@ -64,6 +65,36 @@ namespace Template.Traps.Tests
         }
 
         [Test]
+        public void PrefabStageTrapWithoutRootIsNotFlagged()
+        {
+            var host = new GameObject("stage trap");
+            host.AddComponent<NetworkTrap>();
+            var path = "Assets/TrapConfigValidationTests_Stage.prefab";
+            UnityEditor.SceneManagement.PrefabStage stage = null;
+            try
+            {
+                Assert.That(PrefabUtility.SaveAsPrefabAsset(host, path), Is.Not.Null);
+                stage = UnityEditor.SceneManagement.PrefabStageUtility.OpenPrefab(path);
+                Assert.That(stage, Is.Not.Null);
+
+                _d.Collect(stage.prefabContentsRoot);
+
+                Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(Error("TrapsRoot")));
+            }
+            finally
+            {
+                if (stage != null)
+                {
+                    stage.ClearDirtiness();
+                    UnityEditor.SceneManagement.StageUtility.GoToMainStage();
+                }
+
+                AssetDatabase.DeleteAsset(path);
+                UnityEngine.Object.DestroyImmediate(host);
+            }
+        }
+
+        [Test]
         public void SensorVolumeNeedsTriggerBoxOrSphere()
         {
             var host = new GameObject("sensor");
@@ -86,6 +117,23 @@ namespace Template.Traps.Tests
             _d.Collect(host);
             Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(i => i.Level == MessageType.Error));
             Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Warning("SensorProfile")));
+        }
+
+        [Test]
+        public void SensorVolumeAcceptsTriggerSphere()
+        {
+            var host = new GameObject("sensor");
+            var volume = host.AddComponent<SensorVolume>();
+            var sphere = host.AddComponent<SphereCollider>();
+            sphere.isTrigger = true;
+            _d.Track(host);
+            var profile = ScriptableObject.CreateInstance<SensorProfile>();
+            _d.Track(profile);
+            ValidationDoubles.SetRef(volume, "_profile", profile);
+
+            _d.Collect(host);
+
+            Assert.That(_d.Issues, Is.Empty);
         }
 
         [Test]
