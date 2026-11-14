@@ -30,6 +30,8 @@ namespace Template.Traps.Net
 
         public bool Occupied => _occupied;
 
+        public int OccupantCount => _occupants.Count;
+
         public void Tick(float deltaTime)
         {
         }

@@ -4,7 +4,9 @@
     "references": [
         "Template.Traps.Core",
         "Template.Traps.Net",
-        "Template.Traps.Content"
+        "Template.Traps.Content",
+        "Mirror",
+        "Mirror.Editor"
     ],
     "includePlatforms": [
         "Editor"

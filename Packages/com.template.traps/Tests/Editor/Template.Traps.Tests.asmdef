@@ -4,6 +4,9 @@
     "references": [
         "Template.Traps.Core",
         "Template.Traps.Net",
+        "Template.Traps.Content",
+        "Template.Traps.Editor",
+        "Mirror",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
