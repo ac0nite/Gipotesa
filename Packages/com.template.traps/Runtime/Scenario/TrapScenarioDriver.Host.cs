@@ -18,11 +18,12 @@ namespace Template.Traps.Scenario
             DespawnSecondWhenLinked();
             SignalWhenDue();
             ObserveTrigger();
+            KeepMotionAlive();
             LogHostDiag();
 
             if (_time >= _duration)
             {
-                Finish(_triggered && _trap.LinkSourceIds.Count > 0);
+                Finish(_linkedFired && _dmgSeen && _gasSeen && _trap.LinkSourceIds.Count > 0);
             }
         }
 
@@ -37,8 +38,14 @@ namespace Template.Traps.Scenario
             _activator2 = Spawn(_activatorPrefab, Vector3.zero).GetComponent<NetworkActivator>();
             _trap = Spawn(_trapPrefab, Vector3.zero).GetComponent<NetworkTrap>();
             Spawn(_activatorPrefab, FarPlace);
+            _motion = Spawn(_motionPrefab, MotionPosition).GetComponent<NetworkActivator>();
+            _linkedTrap = Spawn(_linkedTrapPrefab, LinkedTrapPosition).GetComponent<NetworkTrap>();
+            Spawn(_damageTrapPrefab, DamageTrapPosition);
+            _damageTarget = Spawn(_targetPrefab, DamageTrapPosition).GetComponent<TrapTarget>();
+            Spawn(_gasTrapPrefab, GasTrapPosition);
+            _gasTarget = Spawn(_targetPrefab, GasTrapPosition).GetComponent<TrapTarget>();
             _spawned = true;
-            Log($"spawned trap={_trap.netId} act1={_activator.netId} act2={_activator2.netId}");
+            Log($"spawned trap={_trap.netId} act1={_activator.netId} act2={_activator2.netId} motion={_motion.netId} linked={_linkedTrap.netId}");
         }
 
         private void DespawnSecondWhenLinked()
@@ -55,25 +62,80 @@ namespace Template.Traps.Scenario
 
         private void SignalWhenDue()
         {
-            if (!_spawned || _signalled || _time < _signalAt)
+            if (!_spawned || _signalled || _signalAt <= 0f || _time < _signalAt)
             {
                 return;
             }
 
             _signalled = true;
             _activator.ServerSetSignal(true);
-            Log("signal on");
+            Log("signal on (manual)");
         }
 
         private void ObserveTrigger()
         {
-            if (!_spawned || _triggered || _trap.SyncedState != TrapState.Triggered)
+            if (!_spawned)
             {
                 return;
             }
 
-            _triggered = true;
-            Log($"triggered links={_trap.LinkSourceIds.Count}");
+            if (!_motionSeen && _motion.IsOn)
+            {
+                _motionSeen = true;
+                Check("ac08 motion signal on");
+            }
+
+            if (!_linkedFired && _linkedTrap.SyncedState == TrapState.Triggered)
+            {
+                _linkedFired = true;
+                Check($"ac08 linked trap fired links={_linkedTrap.LinkSourceIds.Count}");
+            }
+
+            if (!_dmgSeen && _damageTarget.Health < 99.5f)
+            {
+                _dmgSeen = true;
+                Check($"ac05 damage hp={_damageTarget.Health}");
+            }
+
+            if (!_gasSeen && TargetHasEffect(_gasTarget))
+            {
+                _gasSeen = true;
+                Check("ac05 gas on target");
+            }
+        }
+
+        private static bool TargetHasEffect(TrapTarget target)
+        {
+            foreach (var effect in target.ActiveEffects)
+            {
+                if (effect == "gas")
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void KeepMotionAlive()
+        {
+            if (!_linkedFired)
+            {
+                return;
+            }
+
+            if (_keeper == null)
+            {
+                var player = Mirror.NetworkClient.localPlayer;
+                if (player == null)
+                {
+                    return;
+                }
+
+                _keeper = player.transform;
+            }
+
+            WalkOrbit(_keeper, ref _keeperOrbit, ref _keeperPhase);
         }
 
         private void LogHostDiag()
@@ -84,7 +146,7 @@ namespace Template.Traps.Scenario
             }
 
             _diagAt = _time + 2f;
-            Log($"conns={MirrorFacade.ServerConnectionCount} spawned={MirrorFacade.ServerSpawnedCount} trapState={_trap?.SyncedState}");
+            Log($"conns={MirrorFacade.ServerConnectionCount} spawned={MirrorFacade.ServerSpawnedCount} trapState={_trap?.SyncedState} linkedState={_linkedTrap?.SyncedState} motionOn={_motion?.IsOn}");
         }
 
         private void TickPhase()

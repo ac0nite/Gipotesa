@@ -1,4 +1,5 @@
 using Template.Traps.Net;
+using UnityEngine;
 
 namespace Template.Traps.Scenario
 {
@@ -9,6 +10,7 @@ namespace Template.Traps.Scenario
             if (MirrorFacade.ClientActive)
             {
                 LogClientDiag();
+                LatchAc05();
 
                 if (_role == "late")
                 {
@@ -30,6 +32,35 @@ namespace Template.Traps.Scenario
             }
         }
 
+        private void LatchAc05()
+        {
+            if (_dmgSeen && _gasSeen)
+            {
+                return;
+            }
+
+            foreach (var identity in MirrorFacade.ClientSpawned())
+            {
+                var target = identity.GetComponent<TrapTarget>();
+                if (target == null)
+                {
+                    continue;
+                }
+
+                if (!_dmgSeen && target.Health < 99.5f)
+                {
+                    _dmgSeen = true;
+                    Check($"ac05 damage hp={target.Health}");
+                }
+
+                if (!_gasSeen && TargetHasEffect(target))
+                {
+                    _gasSeen = true;
+                    Check("ac05 gas");
+                }
+            }
+        }
+
         private void LogClientDiag()
         {
             if (_time < _diagAt)
@@ -43,19 +74,11 @@ namespace Template.Traps.Scenario
 
         private void TickLateClient()
         {
-            if (_trap == null || _activator == null)
-            {
-                FindSpawned();
-                return;
-            }
+            FindSpawned();
 
-            if (_trap.netId == 0 || _activator.netId == 0)
+            if (LateLinked() && AnyActivatorOn() && AnyTargetDamaged())
             {
-                return;
-            }
-
-            if (AnyTrapHasLink(_activator.netId))
-            {
+                Check("ac07 state: link + isOn + damage");
                 Finish(true);
             }
         }
@@ -64,16 +87,19 @@ namespace Template.Traps.Scenario
         {
             FindSpawned();
             if (_trap == null || _activator == null || _activator2 == null || _placer == null
-                || _trap.netId == 0 || _activator.netId == 0 || _activator2.netId == 0 || _placer.netId == 0)
+                || _linkedTrap == null || _motion == null || _player == null
+                || _trap.netId == 0 || _activator.netId == 0 || _activator2.netId == 0 || _placer.netId == 0
+                || _linkedTrap.netId == 0 || _motion.netId == 0)
             {
                 return;
             }
 
             _act1NetId = _activator.netId;
             _act2NetId = _activator2.netId;
+            _motionNetId = _motion.netId;
             _ready = true;
             _stepSince = _time;
-            Log($"objects trap={_trap.netId} act1={_act1NetId} act2={_act2NetId} placer={_placer.netId}");
+            Log($"objects trap={_trap.netId} act1={_act1NetId} act2={_act2NetId} motion={_motionNetId} linked={_linkedTrap.netId} placer={_placer.netId}");
         }
 
         private void TickMain()
@@ -96,9 +122,15 @@ namespace Template.Traps.Scenario
         {
             foreach (var identity in MirrorFacade.ClientSpawned())
             {
-                if (_trap == null)
+                if (identity.isLocalPlayer)
                 {
-                    _trap = identity.GetComponent<NetworkTrap>();
+                    _player = identity;
+                }
+
+                var trap = identity.GetComponent<NetworkTrap>();
+                if (trap != null)
+                {
+                    ConsiderTrap(trap);
                 }
 
                 if (_placer == null)
@@ -114,8 +146,29 @@ namespace Template.Traps.Scenario
             }
         }
 
+        private void ConsiderTrap(NetworkTrap trap)
+        {
+            if (trap.GetComponent<SensorVolume>() == null)
+            {
+                _trap = _trap != null ? _trap : trap;
+                return;
+            }
+
+            var position = trap.transform.position;
+            if (Mathf.Abs(position.z - LinkedTrapPosition.z) < 1f && Mathf.Abs(position.x) < 1f)
+            {
+                _linkedTrap = _linkedTrap != null ? _linkedTrap : trap;
+            }
+        }
+
         private void ConsiderActivator(NetworkActivator activator)
         {
+            if (activator.GetComponent<SensorVolume>() != null)
+            {
+                _motion = _motion != null ? _motion : activator;
+                return;
+            }
+
             if (_activator == null || activator.netId < _activator.netId)
             {
                 _activator2 = _activator;

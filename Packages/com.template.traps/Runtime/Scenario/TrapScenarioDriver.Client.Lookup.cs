@@ -60,7 +60,20 @@ namespace Template.Traps.Scenario
             return null;
         }
 
-        private bool AnyTrapHasLink(uint sourceId)
+        private bool LinkedTrapHasMotion()
+        {
+            foreach (var id in _linkedTrap.LinkSourceIds)
+            {
+                if (id == _motionNetId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool LateLinked()
         {
             foreach (var identity in MirrorFacade.ClientSpawned())
             {
@@ -72,10 +85,39 @@ namespace Template.Traps.Scenario
 
                 foreach (var id in trap.LinkSourceIds)
                 {
-                    if (id == sourceId)
+                    if (MirrorFacade.TryGetClientSpawned(id, out var source)
+                        && source.GetComponent<NetworkActivator>() != null)
                     {
                         return true;
                     }
+                }
+            }
+
+            return false;
+        }
+
+        private bool AnyActivatorOn()
+        {
+            foreach (var identity in MirrorFacade.ClientSpawned())
+            {
+                var activator = identity.GetComponent<NetworkActivator>();
+                if (activator != null && activator.IsOn)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool AnyTargetDamaged()
+        {
+            foreach (var identity in MirrorFacade.ClientSpawned())
+            {
+                var target = identity.GetComponent<TrapTarget>();
+                if (target != null && target.Health < 99.5f)
+                {
+                    return true;
                 }
             }
 

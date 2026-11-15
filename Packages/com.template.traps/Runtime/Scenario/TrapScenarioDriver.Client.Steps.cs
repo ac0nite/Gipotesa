@@ -1,4 +1,3 @@
-using Template.Traps.Core;
 using Template.Traps.Net;
 using UnityEngine;
 
@@ -37,6 +36,15 @@ namespace Template.Traps.Scenario
                     break;
                 case 6:
                     StepPlaceNear();
+                    break;
+                case 7:
+                    StepRateBurst();
+                    break;
+                case 8:
+                    StepLinkMotion();
+                    break;
+                case 9:
+                    StepWalkIn();
                     break;
                 default:
                     StepWaitTrigger();
@@ -113,10 +121,9 @@ namespace Template.Traps.Scenario
 
         private void StepPlaceNear()
         {
-            if (_placed)
+            if (_placeBaseline < 0)
             {
-                NextStep();
-                return;
+                _placeBaseline = TrapCount();
             }
 
             if (SendWindowOpen())
@@ -125,29 +132,16 @@ namespace Template.Traps.Scenario
                 MarkSent();
             }
 
-            if (TrapCount() >= 2)
+            if (TrapCount() > _placeBaseline)
             {
-                _placed = true;
-                Log("place ok");
+                Check("place spawned");
                 NextStep();
-            }
-        }
-
-        private void StepWaitTrigger()
-        {
-            if (_trap.SyncedState == TrapState.Triggered && _trap.LastVisualTriggerId > 0)
-            {
-                Log($"triggered visual={_trap.LastVisualTriggerId}");
-                Finish(true);
                 return;
             }
 
-            if (_time - _stepSince >= TriggerRetrySeconds)
+            if (_time - _stepSince >= DespawnWaitSeconds)
             {
-                _step = 4;
-                _sentAt = -1f;
-                _stepSince = _time;
-                Log("retry link cycle");
+                Finish(false);
             }
         }
 
