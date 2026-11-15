@@ -9,23 +9,27 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed partial class NetworkTrap : NetworkBehaviour
     {
-        private readonly Dictionary<uint, ILink> _linksBySource = new();
-
-        private SyncList<uint> _linkSourceIds = new();
-
         [Tooltip("Стартовые связи для сценовых ловушек: NetworkIdentity активаторов или других "
-            + "ловушек. Сервер линкует их при старте с дедлайном 5 секунд.")]
-        [SerializeField] private NetworkIdentity[] _initialSources;
+                 + "ловушек. Сервер линкует их при старте с дедлайном 5 секунд.")]
+        [SerializeField]
+        private NetworkIdentity[] _initialSources;
+
+        [Tooltip("Настройки типа ловушки: тайминги, правило связей, урон, эффект.")]
+        [SerializeField]
+        [RequiredReference]
+        private TrapProfile _profile;
+
+        [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
+                 + "ServerInit до спавна, в префабе не заполняется.")]
+        [SerializeField]
+        [RequiredReference(RuntimeAssigned = true)]
+        private TrapsRoot _root;
+
+        private readonly Dictionary<uint, ILink> _linksBySource = new();
         private float _linkDeadline;
         private bool _linksInitialized;
 
-        [Tooltip("Настройки типа ловушки: тайминги, правило связей, урон, эффект.")]
-        [SerializeField] [RequiredReference] private TrapProfile _profile;
-
-        [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
-            + "ServerInit до спавна, в префабе не заполняется.")]
-        [SerializeField] [RequiredReference(RuntimeAssigned = true)]
-        private TrapsRoot _root;
+        private readonly SyncList<uint> _linkSourceIds = new();
 
         private Trap _trap;
         private int _triggerSerial;
@@ -41,6 +45,31 @@ namespace Template.Traps.Net
         public TrapProfile Profile => _profile;
 
         public int LastVisualTriggerId { get; private set; }
+
+        private void Update()
+        {
+            if (!isServer)
+            {
+                return;
+            }
+
+            if (!_linksInitialized)
+            {
+                LinkInitialSources();
+            }
+
+            _trap.Tick(Time.deltaTime);
+
+            if (SyncedState != _trap.State)
+            {
+                SyncedState = _trap.State;
+            }
+
+            if (IsOn != _trap.IsOn)
+            {
+                IsOn = _trap.IsOn;
+            }
+        }
 
         public event Action<int> VisualTriggered;
 
@@ -73,31 +102,6 @@ namespace Template.Traps.Net
             {
                 _root.ServerUnlinkSource(netId);
                 _root.Events.Unsubscribe<TrapTriggeredEvent>(OnTrapTriggered);
-            }
-        }
-
-        private void Update()
-        {
-            if (!isServer)
-            {
-                return;
-            }
-
-            if (!_linksInitialized)
-            {
-                LinkInitialSources();
-            }
-
-            _trap.Tick(Time.deltaTime);
-
-            if (SyncedState != _trap.State)
-            {
-                SyncedState = _trap.State;
-            }
-
-            if (IsOn != _trap.IsOn)
-            {
-                IsOn = _trap.IsOn;
             }
         }
 

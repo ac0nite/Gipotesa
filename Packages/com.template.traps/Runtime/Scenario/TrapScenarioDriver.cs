@@ -16,63 +16,75 @@ namespace Template.Traps.Scenario
         private static readonly Vector3 GasTrapPosition = new(-7f, 0f, -4f);
         private static readonly Vector3 WalkInPosition = new(0f, 0.5f, 8f);
         private static readonly Vector3 WalkEntryPosition = new(0f, 0.5f, 2f);
+        [SerializeField] [RequiredReference] private GameObject _activatorPrefab;
+        [SerializeField] [RequiredReference] private GameObject _damageTrapPrefab;
+
+        [Tooltip("Длительность сценария на хосте в секундах. Аргумент -trapDuration.")] [SerializeField]
+        private float _duration = 20f;
+
+        [SerializeField] [RequiredReference] private GameObject _gasTrapPrefab;
+        [SerializeField] [RequiredReference] private GameObject _linkedTrapPrefab;
+        [SerializeField] [RequiredReference] private NetworkManager _manager;
+        [SerializeField] [RequiredReference] private GameObject _motionPrefab;
+
+        [Tooltip("Секунда повторного включения фазы предподготовки после выключения на старте. "
+                 + "Меньше 0: шаг отключён. Аргумент -trapPhaseOnAt.")]
+        [SerializeField]
+        private float _phaseOnAt = 4f;
+
+        [SerializeField] [RequiredReference] private TrapsRoot _root;
+
+        [Tooltip("Секунда подачи сигнала первого активатора. 0 и меньше: шаг отключён. "
+                 + "Аргумент -trapSignalAt.")]
+        [SerializeField]
+        private float _signalAt = -1f;
+
+        [Tooltip("Секунда от старта, когда хост спавнит тестовые объекты. Аргумент -trapSpawnAt.")] [SerializeField]
+        private float _spawnAt = 1f;
+
+        [SerializeField] [RequiredReference] private GameObject _targetPrefab;
+
+        [Tooltip("Таймаут сценария на клиенте в секундах, при истечении: FAIL. Аргумент -trapTimeout.")]
+        [SerializeField]
+        private float _timeout = 12f;
+
+        [SerializeField] [RequiredReference] private GameObject _trapPrefab;
         private uint _act1NetId;
         private uint _act2NetId;
         private NetworkActivator _activator;
         private NetworkActivator _activator2;
-        [SerializeField] [RequiredReference] private GameObject _activatorPrefab;
         private int _burstSent;
         private TrapTarget _damageTarget;
-        [SerializeField] [RequiredReference] private GameObject _damageTrapPrefab;
         private bool _despawned;
         private float _diagAt;
         private bool _dmgSeen;
         private bool _done;
-        [Tooltip("Длительность сценария на хосте в секундах. Аргумент -trapDuration.")]
-        [SerializeField] private float _duration = 20f;
         private uint _farNetId;
         private bool _gasSeen;
         private TrapTarget _gasTarget;
-        [SerializeField] [RequiredReference] private GameObject _gasTrapPrefab;
         private Transform _keeper;
         private bool _keeperOrbit;
         private float _keeperPhase;
         private bool _linkedFired;
         private NetworkTrap _linkedTrap;
-        [SerializeField] [RequiredReference] private GameObject _linkedTrapPrefab;
-        [SerializeField] [RequiredReference] private NetworkManager _manager;
         private NetworkActivator _motion;
         private uint _motionNetId;
-        [SerializeField] [RequiredReference] private GameObject _motionPrefab;
         private bool _motionSeen;
         private bool _phaseOff;
         private bool _phaseOn;
-        [Tooltip("Секунда повторного включения фазы предподготовки после выключения на старте. "
-            + "Меньше 0: шаг отключён. Аргумент -trapPhaseOnAt.")]
-        [SerializeField] private float _phaseOnAt = 4f;
         private int _placeBaseline = -1;
         private TrapPlacer _placer;
         private NetworkIdentity _player;
         private bool _ready;
 
         private string _role;
-        [SerializeField] [RequiredReference] private TrapsRoot _root;
         private float _sentAt = -1f;
-        [Tooltip("Секунда подачи сигнала первого активатора. 0 и меньше: шаг отключён. "
-            + "Аргумент -trapSignalAt.")]
-        [SerializeField] private float _signalAt = -1f;
         private bool _signalled;
-        [Tooltip("Секунда от старта, когда хост спавнит тестовые объекты. Аргумент -trapSpawnAt.")]
-        [SerializeField] private float _spawnAt = 1f;
         private bool _spawned;
         private int _step;
         private float _stepSince;
-        [SerializeField] [RequiredReference] private GameObject _targetPrefab;
         private float _time;
-        [Tooltip("Таймаут сценария на клиенте в секундах, при истечении: FAIL. Аргумент -trapTimeout.")]
-        [SerializeField] private float _timeout = 12f;
         private NetworkTrap _trap;
-        [SerializeField] [RequiredReference] private GameObject _trapPrefab;
         private bool _walkedIn;
         private bool _walkOrbit;
         private float _walkPhase;

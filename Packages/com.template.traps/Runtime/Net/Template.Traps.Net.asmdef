@@ -1,17 +1,17 @@
 {
-    "name": "Template.Traps.Net",
-    "rootNamespace": "Template.Traps.Net",
-    "references": [
-        "Template.Traps.Core",
-        "Mirror"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "Template.Traps.Net",
+  "rootNamespace": "Template.Traps.Net",
+  "references": [
+    "Template.Traps.Core",
+    "Mirror"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

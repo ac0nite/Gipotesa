@@ -7,10 +7,12 @@ namespace Template.Traps.Net
 {
     public sealed class SensorVolume : MonoBehaviour, ITriggerCondition
     {
-        private readonly List<Occupant> _occupants = new();
-
         [Tooltip("Фильтр допуска в зону: слои, минимальная скорость и вес объектов.")]
-        [SerializeField] [RequiredReference] private SensorProfile _profile;
+        [SerializeField]
+        [RequiredReference]
+        private SensorProfile _profile;
+
+        private readonly List<Occupant> _occupants = new();
         private bool _seeded;
         private Collider _volume;
 
@@ -25,6 +27,49 @@ namespace Template.Traps.Net
         private bool SumWeight => _profile != null && _profile.WeightMode == WeightMode.SumOccupants;
 
         private LayerMask Layers => _profile != null ? _profile.Layers : -1;
+
+        private void Awake()
+        {
+            RequiredReferences.Check(this);
+            _volume = GetComponent<Collider>();
+        }
+
+        private void Update()
+        {
+            if (!MirrorFacade.ServerActive)
+            {
+                return;
+            }
+
+            if (!_seeded)
+            {
+                _seeded = true;
+                SeedOccupants();
+            }
+
+            if (_occupants.Count == 0 && !Occupied)
+            {
+                return;
+            }
+
+            Refresh();
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (MirrorFacade.ServerActive)
+            {
+                Admit(other);
+            }
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (MirrorFacade.ServerActive)
+            {
+                _occupants.RemoveAll(o => o.Collider == other);
+            }
+        }
 
         public event Action Activated;
 
@@ -50,49 +95,6 @@ namespace Template.Traps.Net
                     results.Add(occupant.Collider);
                 }
             }
-        }
-
-        private void Awake()
-        {
-            RequiredReferences.Check(this);
-            _volume = GetComponent<Collider>();
-        }
-
-        private void OnTriggerEnter(Collider other)
-        {
-            if (MirrorFacade.ServerActive)
-            {
-                Admit(other);
-            }
-        }
-
-        private void OnTriggerExit(Collider other)
-        {
-            if (MirrorFacade.ServerActive)
-            {
-                _occupants.RemoveAll(o => o.Collider == other);
-            }
-        }
-
-        private void Update()
-        {
-            if (!MirrorFacade.ServerActive)
-            {
-                return;
-            }
-
-            if (!_seeded)
-            {
-                _seeded = true;
-                SeedOccupants();
-            }
-
-            if (_occupants.Count == 0 && !Occupied)
-            {
-                return;
-            }
-
-            Refresh();
         }
 
         private void Refresh()
