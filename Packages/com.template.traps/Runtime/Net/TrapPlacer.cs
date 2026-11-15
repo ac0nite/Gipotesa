@@ -7,6 +7,8 @@ namespace Template.Traps.Net
     public sealed class TrapPlacer : NetworkBehaviour
     {
         [SerializeField] [RequiredReference] private TrapsRoot _root;
+        [Tooltip("Префаб ловушки для постановки игроками. Обязан содержать NetworkTrap и быть "
+            + "в spawnPrefabs у NetworkManager. Root объект получает через ServerInit до спавна.")]
         [SerializeField] [RequiredReference] private GameObject _trapPrefab;
 
         private void Awake()

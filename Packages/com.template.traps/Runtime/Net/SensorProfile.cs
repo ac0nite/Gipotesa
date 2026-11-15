@@ -5,19 +5,19 @@ namespace Template.Traps.Net
     [CreateAssetMenu(fileName = "SensorProfile", menuName = "Template/Traps/Sensor Profile")]
     public sealed class SensorProfile : ScriptableObject
     {
+        [Tooltip("Слои, с которых объекты засчитываются в зону. "
+            + "Триггерные коллайдеры и объекты без Rigidbody или CharacterController игнорируются.")]
         [SerializeField] private LayerMask _layers = -1;
-
-        [Tooltip("Minimum occupant weight (or the summed weight in SumOccupants mode). "
-                 + "Weight is captured on zone entry and is not re-read while the occupant stays inside.")]
-        [SerializeField]
-        private float _minMass;
-
+        [Tooltip("Минимальная скорость объекта, м/с: медленнее неё объект не засчитывается. "
+            + "Скорость считается по дельте позиции за кадр, телепорт в зону её не даёт. "
+            + "0: без фильтра по скорости.")]
         [SerializeField] private float _minSpeed;
-
-        [Tooltip("AnySingle: one occupant at or above MinMass fires the zone. "
-                 + "SumOccupants: the sum of occupant weights is compared with MinMass.")]
-        [SerializeField]
-        private WeightMode _weightMode;
+        [Tooltip("Минимальный вес объекта, кг (в режиме SumOccupants: сумма весов всех объектов в зоне). "
+            + "Вес фиксируется при входе в зону и не перечитывается, пока объект внутри.")]
+        [SerializeField] private float _minMass;
+        [Tooltip("AnySingle: зона занята, если хотя бы один объект весит MinMass и больше. "
+            + "SumOccupants: с MinMass сравнивается сумма весов объектов в зоне.")]
+        [SerializeField] private WeightMode _weightMode;
 
         public LayerMask Layers => _layers;
 

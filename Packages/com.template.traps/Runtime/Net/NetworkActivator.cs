@@ -9,6 +9,8 @@ namespace Template.Traps.Net
     {
         private TrapActivator _core;
 
+        [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
+            + "ServerInit до спавна, в префабе не заполняется.")]
         [SerializeField] [RequiredReference(RuntimeAssigned = true)]
         private TrapsRoot _root;
 

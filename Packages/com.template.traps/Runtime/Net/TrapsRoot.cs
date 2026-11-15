@@ -6,9 +6,20 @@ namespace Template.Traps.Net
 {
     public sealed class TrapsRoot : MonoBehaviour
     {
-        [SerializeField] private float _maxCommandDistance = 10f;
-        [SerializeField] private int _maxCommandsPerSecond = 8;
-        [SerializeField] private bool _setupPhase = true;
+        [Tooltip("Разрешить постановку и связывание ловушек на старте. "
+                 + "Дальше фазой управляет режим игры через ServerSetSetupPhase.")]
+        [SerializeField]
+        private bool _setupPhase = true;
+
+        [Tooltip("Лимит команд игрока (постановка, связь, отвязка) в секунду на соединение. "
+                 + "Значения меньше 1 приводятся к 1.")]
+        [SerializeField]
+        private int _maxCommandsPerSecond = 8;
+
+        [Tooltip("Максимальная дистанция от объекта игрока до точки постановки, "
+                 + "ловушки и источника связи.")]
+        [SerializeField]
+        private float _maxCommandDistance = 10f;
 
         private TrapSetupGate _gate;
 

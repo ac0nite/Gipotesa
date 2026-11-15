@@ -7,6 +7,10 @@ namespace Template.Traps.Content
     public sealed class EffectSpec : MonoBehaviour, IEffectModule
     {
         private EffectModule _module;
+
+        [Tooltip("Тот же Trap Profile, что и у NetworkTrap на этом объекте: "
+            + "валидатор ловит расхождение. Используются Effect Id, Effect Duration, "
+            + "Effect Tick Interval.")]
         [SerializeField] [RequiredReference] private TrapProfile _profile;
 
         public void Apply(IEffectReceiver receiver, Trap trap, ITrapEventBus events)
