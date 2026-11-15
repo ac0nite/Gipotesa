@@ -8,21 +8,33 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed class TrapTarget : NetworkBehaviour, IDamageable, IEffectReceiver
     {
-        private SyncList<string> _activeEffects = new();
-
-        [Tooltip("Стартовое здоровье, задаётся при старте на сервере. Урон обрезает его до 0.")]
-        [SerializeField] private float _maxHealth = 100f;
-
-        private EffectReceiver _receiver;
+        [Tooltip("Стартовое здоровье, задаётся при старте на сервере. Урон обрезает его до 0.")] [SerializeField]
+        private float _maxHealth = 100f;
 
         [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
                  + "ServerInit до спавна, в префабе не заполняется.")]
-        [SerializeField] [RequiredReference(RuntimeAssigned = true)]
+        [SerializeField]
+        [RequiredReference(RuntimeAssigned = true)]
         private TrapsRoot _root;
+
+        private readonly SyncList<string> _activeEffects = new();
+
+        private EffectReceiver _receiver;
 
         [field: SyncVar] public float Health { get; private set; }
 
         public IReadOnlyList<string> ActiveEffects => _activeEffects;
+
+        private void Update()
+        {
+            if (!isServer)
+            {
+                return;
+            }
+
+            _receiver.Tick(Time.deltaTime);
+            SyncEffects();
+        }
 
         public void ApplyDamage(float amount)
         {
@@ -58,17 +70,6 @@ namespace Template.Traps.Net
 
             _receiver = new EffectReceiver(_root.Events);
             Health = _maxHealth;
-        }
-
-        private void Update()
-        {
-            if (!isServer)
-            {
-                return;
-            }
-
-            _receiver.Tick(Time.deltaTime);
-            SyncEffects();
         }
 
         private void SyncEffects()

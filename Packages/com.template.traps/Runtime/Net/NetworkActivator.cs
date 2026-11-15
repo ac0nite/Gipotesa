@@ -7,18 +7,29 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed class NetworkActivator : NetworkBehaviour
     {
-        private TrapActivator _core;
-
         [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
-            + "ServerInit до спавна, в префабе не заполняется.")]
-        [SerializeField] [RequiredReference(RuntimeAssigned = true)]
+                 + "ServerInit до спавна, в префабе не заполняется.")]
+        [SerializeField]
+        [RequiredReference(RuntimeAssigned = true)]
         private TrapsRoot _root;
+
+        private TrapActivator _core;
 
         private SensorVolume _zone;
 
         [field: SyncVar] public bool IsOn { get; private set; }
 
         public ISignalSource SignalSource => _core;
+
+        private void Update()
+        {
+            if (!isServer || IsOn == _core.IsOn)
+            {
+                return;
+            }
+
+            IsOn = _core.IsOn;
+        }
 
         public void ServerInit(TrapsRoot root)
         {
@@ -69,16 +80,6 @@ namespace Template.Traps.Net
         public void ServerSetSignal(bool isOn)
         {
             _core?.SetSignal(isOn);
-        }
-
-        private void Update()
-        {
-            if (!isServer || IsOn == _core.IsOn)
-            {
-                return;
-            }
-
-            IsOn = _core.IsOn;
         }
     }
 }

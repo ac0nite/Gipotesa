@@ -1,19 +1,19 @@
 {
-    "name": "Template.Traps.Scenario",
-    "rootNamespace": "Template.Traps.Scenario",
-    "references": [
-        "Template.Traps.Core",
-        "Template.Traps.Net",
-        "Mirror",
-        "Mirror.Transports"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "Template.Traps.Scenario",
+  "rootNamespace": "Template.Traps.Scenario",
+  "references": [
+    "Template.Traps.Core",
+    "Template.Traps.Net",
+    "Mirror",
+    "Mirror.Transports"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }
