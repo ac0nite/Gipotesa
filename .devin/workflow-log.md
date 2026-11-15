@@ -164,3 +164,13 @@
 - Проверки: recompile чисто; EditMode 63/63 Passed (Logs/stage7-editmode-tests.ndjson); билд Builds/trap-scenario Succeeded 0 errors; автосценарий TRAP SCENARIO RUN PASS на localhost.conf и localhost-latency.conf latency=50 jitter=10 (Logs/stage7-scenario-*, checks=13, rate rejects=20 на обоих).
 - Pending закрыт этапом: late-клиент проверяет состояние (link+IsOn+урон); rate-limit покрыт e2e; Rpc-гонка и payload - зафиксированные решения без кода.
 - Визуал вручную через Multiplayer Play Mode не выполнен - ручной пункт на заказчике (в отчёте этапа отмечено).
+
+## 2026-11-15: trap-system, этап 8 (документация, AC-09, AC-10)
+
+- README пакета Packages/com.template.traps/README.md: установка (Mirror 96.11.x ставится отдельно, пакет без объявленных зависимостей), сцена (NetworkManager + обязательный playerPrefab, TrapsRoot, TrapPlacer, spawnPrefabs, Root на сценовых объектах), рецепты нового типа ловушки и активатора из готовых модулей и с новой логикой, цели и вес, связи и команды, шина событий и VisualTriggered, ограничения (стартовый Rpc, payload = triggerId, топология хост, вне объёма). Допущение Q1 «отдельный UPM-пакет» сохранено. UniTask зависимостью поставки не является (ни один asmdef на него не ссылается).
+- Тест расширения AC-09 в Assets/TrapsExtension/ (пространство проекта, пакет не тронут): PoisonDartTrap (SensorVolume + NearestTarget + EffectSpec, комбинация модулей вне набора Q7) и HeavyMotionSensor (minSpeed + minMass одновременно, AnySingle). Созданы по README: 2 префаба + 3 SO-ассета, 0 новых .cs, 0 изменённых файлов в Runtime/Core и Runtime/Net. Валидатор: 0 замечаний на обоих (Logs/stage8-validate.txt).
+- AC-10 итоговая сверка: AC-01..AC-04, AC-06 по EditMode-тестам (63/63), AC-05/AC-07/AC-08 по автосценарию этапа 7 (localhost и latency=50/jitter=10, checks=13, rate rejects=20), AC-09 тестом расширения, AC-10 шесть типов Q7 с инстансами в TrapsDemo.
+- Создание ассетов через unity command script eval против живого Editor: приватные SerializeField через SerializedObject, CreatePrimitive + isTrigger, SaveAsPrefabAsset. Debug.Log из eval наружу не доходит, результат писать в файл.
+- Проверки: recompile чисто; EditMode 63/63 Passed (Logs/stage8-editmode-tests.ndjson); билд и автосценарий не прогонялись, runtime-код не менялся.
+- Ревью (process-verify:reviewer): gate passed с первой итерации. Исправлены 3 Info: дистанция place это «от игрока до точки», телепорт «в зону снаружи», в рецепт активатора добавлен шаг Root/spawnPrefabs.
+- Pending: визуал вручную через MPPM на заказчике; Q1 не отвечена; Rpc-гонка и payload задокументированы.
