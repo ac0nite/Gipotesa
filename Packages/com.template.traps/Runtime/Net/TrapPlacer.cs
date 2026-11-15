@@ -6,8 +6,8 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed class TrapPlacer : NetworkBehaviour
     {
-        [SerializeField, RequiredReference] private TrapsRoot _root;
-        [SerializeField, RequiredReference] private GameObject _trapPrefab;
+        [SerializeField] [RequiredReference] private TrapsRoot _root;
+        [SerializeField] [RequiredReference] private GameObject _trapPrefab;
 
         private void Awake()
         {

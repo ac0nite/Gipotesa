@@ -6,8 +6,13 @@ namespace Template.Traps.Content
 {
     public sealed class EffectSpec : MonoBehaviour, IEffectModule
     {
-        [SerializeField, RequiredReference] private TrapProfile _profile;
         private EffectModule _module;
+        [SerializeField] [RequiredReference] private TrapProfile _profile;
+
+        public void Apply(IEffectReceiver receiver, Trap trap, ITrapEventBus events)
+        {
+            _module?.Apply(receiver, trap, events);
+        }
 
         private void Awake()
         {
@@ -24,11 +29,6 @@ namespace Template.Traps.Content
             }
 
             _module = new EffectModule(_profile.EffectId, _profile.EffectDuration, _profile.EffectTickInterval);
-        }
-
-        public void Apply(IEffectReceiver receiver, Trap trap, ITrapEventBus events)
-        {
-            _module?.Apply(receiver, trap, events);
         }
     }
 }

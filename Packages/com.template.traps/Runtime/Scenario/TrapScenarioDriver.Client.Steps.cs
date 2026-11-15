@@ -10,7 +10,7 @@ namespace Template.Traps.Scenario
         private const float DespawnWaitSeconds = 6f;
         private const float TriggerRetrySeconds = 4f;
 
-        private static readonly Vector3 NearPlacePosition = new Vector3(1f, 0f, 0f);
+        private static readonly Vector3 NearPlacePosition = new(1f, 0f, 0f);
 
         private void StepTick()
         {

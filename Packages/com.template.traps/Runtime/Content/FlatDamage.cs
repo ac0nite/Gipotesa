@@ -6,12 +6,7 @@ namespace Template.Traps.Content
 {
     public sealed class FlatDamage : MonoBehaviour, IDamageModule
     {
-        [SerializeField, RequiredReference] private TrapProfile _profile;
-
-        private void Awake()
-        {
-            RequiredReferences.Check(this);
-        }
+        [SerializeField] [RequiredReference] private TrapProfile _profile;
 
         public void Apply(IDamageable target, Trap trap, ITrapEventBus events)
         {
@@ -23,6 +18,11 @@ namespace Template.Traps.Content
 
             target.ApplyDamage(amount);
             events.Publish(new DamageAppliedEvent(trap, target, amount));
+        }
+
+        private void Awake()
+        {
+            RequiredReferences.Check(this);
         }
     }
 }

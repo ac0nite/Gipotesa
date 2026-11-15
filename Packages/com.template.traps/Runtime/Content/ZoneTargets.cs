@@ -7,17 +7,8 @@ namespace Template.Traps.Content
 {
     public sealed class ZoneTargets : MonoBehaviour, ITargetSelector
     {
-        private readonly List<Collider> _occupants = new List<Collider>();
+        private readonly List<Collider> _occupants = new();
         private SensorVolume _zone;
-
-        private void Awake()
-        {
-            _zone = GetComponent<SensorVolume>();
-            if (_zone == null)
-            {
-                Debug.LogError($"{nameof(ZoneTargets)} on {name}: {nameof(SensorVolume)} is missing", this);
-            }
-        }
 
         public void CollectDamageables(ICollection<IDamageable> results)
         {
@@ -40,6 +31,15 @@ namespace Template.Traps.Content
                 {
                     results.Add(receiver);
                 }
+            }
+        }
+
+        private void Awake()
+        {
+            _zone = GetComponent<SensorVolume>();
+            if (_zone == null)
+            {
+                Debug.LogError($"{nameof(ZoneTargets)} on {name}: {nameof(SensorVolume)} is missing", this);
             }
         }
 

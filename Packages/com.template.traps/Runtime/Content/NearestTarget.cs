@@ -7,17 +7,8 @@ namespace Template.Traps.Content
 {
     public sealed class NearestTarget : MonoBehaviour, ITargetSelector
     {
-        private readonly List<Collider> _occupants = new List<Collider>();
+        private readonly List<Collider> _occupants = new();
         private SensorVolume _zone;
-
-        private void Awake()
-        {
-            _zone = GetComponent<SensorVolume>();
-            if (_zone == null)
-            {
-                Debug.LogError($"{nameof(NearestTarget)} on {name}: {nameof(SensorVolume)} is missing", this);
-            }
-        }
 
         public void CollectDamageables(ICollection<IDamageable> results)
         {
@@ -54,6 +45,15 @@ namespace Template.Traps.Content
             if (nearest != null)
             {
                 results.Add(nearest);
+            }
+        }
+
+        private void Awake()
+        {
+            _zone = GetComponent<SensorVolume>();
+            if (_zone == null)
+            {
+                Debug.LogError($"{nameof(NearestTarget)} on {name}: {nameof(SensorVolume)} is missing", this);
             }
         }
 

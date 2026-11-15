@@ -1,3 +1,4 @@
+using Mirror;
 using Template.Traps.Net;
 using UnityEngine;
 
@@ -69,7 +70,8 @@ namespace Template.Traps.Scenario
             }
 
             _diagAt = _time + 2f;
-            Log($"connected={Mirror.NetworkClient.isConnected} ready={Mirror.NetworkClient.ready} spawned={MirrorFacade.ClientSpawned().Count} trapId={_trap?.netId} actId={_activator?.netId}");
+            Log(
+                $"connected={NetworkClient.isConnected} ready={NetworkClient.ready} spawned={MirrorFacade.ClientSpawned().Count} trapId={_trap?.netId} actId={_activator?.netId}");
         }
 
         private void TickLateClient()
@@ -99,7 +101,8 @@ namespace Template.Traps.Scenario
             _motionNetId = _motion.netId;
             _ready = true;
             _stepSince = _time;
-            Log($"objects trap={_trap.netId} act1={_act1NetId} act2={_act2NetId} motion={_motionNetId} linked={_linkedTrap.netId} placer={_placer.netId}");
+            Log(
+                $"objects trap={_trap.netId} act1={_act1NetId} act2={_act2NetId} motion={_motionNetId} linked={_linkedTrap.netId} placer={_placer.netId}");
         }
 
         private void TickMain()

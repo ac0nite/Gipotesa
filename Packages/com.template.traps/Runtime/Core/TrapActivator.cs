@@ -5,25 +5,24 @@ namespace Template.Traps.Core
     public sealed class TrapActivator : ISignalSource
     {
         private readonly ITrapEventBus _events;
-        private bool _isOn;
-
-        public bool IsOn => _isOn;
-
-        public event Action<SignalChangedEvent> SignalChanged;
 
         public TrapActivator(ITrapEventBus events)
         {
             _events = events;
         }
 
+        public bool IsOn { get; private set; }
+
+        public event Action<SignalChangedEvent> SignalChanged;
+
         public void SetSignal(bool isOn)
         {
-            if (_isOn == isOn)
+            if (IsOn == isOn)
             {
                 return;
             }
 
-            _isOn = isOn;
+            IsOn = isOn;
             var signal = new SignalChangedEvent(this, isOn);
             _events.Publish(signal);
             SignalChanged?.Invoke(signal);

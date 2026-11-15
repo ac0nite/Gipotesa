@@ -10,7 +10,7 @@ namespace Template.Traps.Net
         {
             var missing = new List<string>();
             foreach (var field in component.GetType().GetFields(
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+                         BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
             {
                 if (field.GetCustomAttribute<RequiredReferenceAttribute>() == null)
                 {
@@ -29,7 +29,7 @@ namespace Template.Traps.Net
             }
 
             Debug.LogError($"{component.GetType().Name} on {component.name}: "
-                + $"required reference(s) not set: {string.Join(", ", missing)}", component);
+                           + $"required reference(s) not set: {string.Join(", ", missing)}", component);
             component.enabled = false;
             return false;
         }
@@ -38,7 +38,7 @@ namespace Template.Traps.Net
         {
             var missing = new List<string>();
             foreach (var field in target.GetType().GetFields(
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+                         BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
             {
                 if (field.FieldType != typeof(string)
                     || field.GetCustomAttribute<NotEmptyAttribute>() == null)
@@ -58,7 +58,7 @@ namespace Template.Traps.Net
             }
 
             Debug.LogError($"{target.GetType().Name} {target.name}: "
-                + $"required string(s) empty: {string.Join(", ", missing)}", context);
+                           + $"required string(s) empty: {string.Join(", ", missing)}", context);
             return false;
         }
     }

@@ -6,59 +6,73 @@ namespace Template.Traps.Scenario
 {
     public sealed partial class TrapScenarioDriver : MonoBehaviour
     {
-        [SerializeField] [RequiredReference] private NetworkManager _manager;
-        [SerializeField] [RequiredReference] private TrapsRoot _root;
-        [SerializeField] [RequiredReference] private GameObject _trapPrefab;
-        [SerializeField] [RequiredReference] private GameObject _activatorPrefab;
-        [SerializeField] [RequiredReference] private GameObject _motionPrefab;
-        [SerializeField] [RequiredReference] private GameObject _linkedTrapPrefab;
-        [SerializeField] [RequiredReference] private GameObject _damageTrapPrefab;
-        [SerializeField] [RequiredReference] private GameObject _gasTrapPrefab;
-        [SerializeField] [RequiredReference] private GameObject _targetPrefab;
-        [SerializeField] private float _spawnAt = 1f;
-        [SerializeField] private float _signalAt = -1f;
-        [SerializeField] private float _phaseOnAt = 4f;
-        [SerializeField] private float _duration = 20f;
-        [SerializeField] private float _timeout = 12f;
+        private const float WalkSpeed = 2.5f;
+        private const float WalkOrbitRadius = 3f;
+        private const float WalkOrbitSpeed = 0.9f;
 
-        private string _role;
-        private float _time;
-        private bool _done;
-        private bool _spawned;
-        private bool _signalled;
-        private bool _despawned;
-        private bool _phaseOff;
-        private bool _phaseOn;
-        private bool _ready;
-        private bool _walkedIn;
-        private bool _walkOrbit;
-        private bool _keeperOrbit;
-        private bool _motionSeen;
-        private bool _dmgSeen;
-        private bool _gasSeen;
-        private bool _linkedFired;
-        private int _burstSent;
-        private int _placeBaseline = -1;
-        private int _step;
-        private float _sentAt = -1f;
-        private float _stepSince;
+        private static readonly Vector3 MotionPosition = new(0f, 0f, 8f);
+        private static readonly Vector3 LinkedTrapPosition = new(0f, 0f, -4f);
+        private static readonly Vector3 DamageTrapPosition = new(-7f, 0f, 3f);
+        private static readonly Vector3 GasTrapPosition = new(-7f, 0f, -4f);
+        private static readonly Vector3 WalkInPosition = new(0f, 0.5f, 8f);
+        private static readonly Vector3 WalkEntryPosition = new(0f, 0.5f, 2f);
         private uint _act1NetId;
         private uint _act2NetId;
-        private uint _farNetId;
-        private uint _motionNetId;
-        private float _diagAt;
-        private float _walkPhase;
-        private float _keeperPhase;
-        private Transform _keeper;
-        private NetworkTrap _trap;
-        private NetworkTrap _linkedTrap;
         private NetworkActivator _activator;
         private NetworkActivator _activator2;
-        private NetworkActivator _motion;
-        private TrapPlacer _placer;
+        [SerializeField] [RequiredReference] private GameObject _activatorPrefab;
+        private int _burstSent;
         private TrapTarget _damageTarget;
+        [SerializeField] [RequiredReference] private GameObject _damageTrapPrefab;
+        private bool _despawned;
+        private float _diagAt;
+        private bool _dmgSeen;
+        private bool _done;
+        [SerializeField] private float _duration = 20f;
+        private uint _farNetId;
+        private bool _gasSeen;
         private TrapTarget _gasTarget;
+        [SerializeField] [RequiredReference] private GameObject _gasTrapPrefab;
+        private Transform _keeper;
+        private bool _keeperOrbit;
+        private float _keeperPhase;
+        private bool _linkedFired;
+        private NetworkTrap _linkedTrap;
+        [SerializeField] [RequiredReference] private GameObject _linkedTrapPrefab;
+        [SerializeField] [RequiredReference] private NetworkManager _manager;
+        private NetworkActivator _motion;
+        private uint _motionNetId;
+        [SerializeField] [RequiredReference] private GameObject _motionPrefab;
+        private bool _motionSeen;
+        private bool _phaseOff;
+        private bool _phaseOn;
+        [SerializeField] private float _phaseOnAt = 4f;
+        private int _placeBaseline = -1;
+        private TrapPlacer _placer;
         private NetworkIdentity _player;
+        private bool _ready;
+
+        private string _role;
+        [SerializeField] [RequiredReference] private TrapsRoot _root;
+        private float _sentAt = -1f;
+        [SerializeField] private float _signalAt = -1f;
+        private bool _signalled;
+        [SerializeField] private float _spawnAt = 1f;
+        private bool _spawned;
+        private int _step;
+        private float _stepSince;
+        [SerializeField] [RequiredReference] private GameObject _targetPrefab;
+        private float _time;
+        [SerializeField] private float _timeout = 12f;
+        private NetworkTrap _trap;
+        [SerializeField] [RequiredReference] private GameObject _trapPrefab;
+        private bool _walkedIn;
+        private bool _walkOrbit;
+        private float _walkPhase;
+
+        private Vector3 FarPlace => new(_root.MaxCommandDistance * 3f, 0f, 0f);
+
+        private float FarX => _root.MaxCommandDistance * 1.5f;
 
         private void Awake()
         {
@@ -79,7 +93,10 @@ namespace Template.Traps.Scenario
 
         private void Start()
         {
-            if (!RequiredReferences.Check(this)) return;
+            if (!RequiredReferences.Check(this))
+            {
+                return;
+            }
 
             Log("role " + _role);
             switch (_role)
@@ -100,38 +117,38 @@ namespace Template.Traps.Scenario
 
         private void Update()
         {
-            if (_done) return;
+            if (_done)
+            {
+                return;
+            }
 
             _time += Time.deltaTime;
             if (_role == "host")
+            {
                 TickHost();
+            }
             else
+            {
                 TickClient();
+            }
         }
-
-        private Vector3 FarPlace => new(_root.MaxCommandDistance * 3f, 0f, 0f);
-
-        private float FarX => _root.MaxCommandDistance * 1.5f;
-
-        private static readonly Vector3 MotionPosition = new(0f, 0f, 8f);
-        private static readonly Vector3 LinkedTrapPosition = new(0f, 0f, -4f);
-        private static readonly Vector3 DamageTrapPosition = new(-7f, 0f, 3f);
-        private static readonly Vector3 GasTrapPosition = new(-7f, 0f, -4f);
-        private static readonly Vector3 WalkInPosition = new(0f, 0.5f, 8f);
-        private static readonly Vector3 WalkEntryPosition = new(0f, 0.5f, 2f);
-        private const float WalkSpeed = 2.5f;
-        private const float WalkOrbitRadius = 3f;
-        private const float WalkOrbitSpeed = 0.9f;
 
         private GameObject Spawn(GameObject prefab, Vector3 position)
         {
             var spawned = Instantiate(prefab, position, Quaternion.identity);
             var network = spawned.GetComponent<NetworkBehaviour>();
             if (network is NetworkTrap trap)
+            {
                 trap.ServerInit(_root);
+            }
             else if (network is NetworkActivator activator)
+            {
                 activator.ServerInit(_root);
-            else if (network is TrapTarget target) target.ServerInit(_root);
+            }
+            else if (network is TrapTarget target)
+            {
+                target.ServerInit(_root);
+            }
 
             MirrorFacade.Spawn(spawned);
             return spawned;
@@ -142,7 +159,10 @@ namespace Template.Traps.Scenario
             var latency = ScenarioArgs.Get("-trapLatency", 0f);
             var jitter = ScenarioArgs.Get("-trapJitter", 0f);
             var loss = ScenarioArgs.Get("-trapLoss", 0f);
-            if (latency <= 0f && jitter <= 0f && loss <= 0f) return;
+            if (latency <= 0f && jitter <= 0f && loss <= 0f)
+            {
+                return;
+            }
 
             var simulation = gameObject.AddComponent<LatencySimulation>();
             simulation.wrap = _manager.transport;
@@ -166,7 +186,10 @@ namespace Template.Traps.Scenario
 
         private void Finish(bool passed)
         {
-            if (_done) return;
+            if (_done)
+            {
+                return;
+            }
 
             _done = true;
             Debug.Log($"TRAPSCEN|{_role}|RESULT {(passed ? "PASS" : "FAIL")}");

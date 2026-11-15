@@ -8,7 +8,7 @@ namespace Template.Traps.Tests
 {
     public sealed class RequiredReferencesTests
     {
-        private readonly ValidationDoubles _d = new ValidationDoubles();
+        private readonly ValidationDoubles _d = new();
 
         [TearDown]
         public void TearDown()

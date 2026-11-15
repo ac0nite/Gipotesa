@@ -5,7 +5,7 @@ namespace Template.Traps.Core
 {
     public sealed class TrapEventBus : ITrapEventBus
     {
-        private readonly Dictionary<Type, Delegate> _handlers = new ();
+        private readonly Dictionary<Type, Delegate> _handlers = new();
 
         public void Publish<TEvent>(TEvent evt) where TEvent : struct
         {

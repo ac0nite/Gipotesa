@@ -5,19 +5,11 @@ namespace Template.Traps.Net
 {
     public sealed class TrapSetupGate
     {
-        private sealed class Window
-        {
-            public float Start;
-            public int Count;
-        }
-
         private const float WindowSeconds = 1f;
         private const int MaxTrackedConnections = 64;
-
-        private readonly Dictionary<int, Window> _windows = new Dictionary<int, Window>();
         private readonly int _maxCommandsPerSecond;
 
-        public bool PhaseEnabled { get; private set; }
+        private readonly Dictionary<int, Window> _windows = new();
 
         public TrapSetupGate(bool phaseEnabled, int maxCommandsPerSecond)
         {
@@ -29,6 +21,8 @@ namespace Template.Traps.Net
             PhaseEnabled = phaseEnabled;
             _maxCommandsPerSecond = maxCommandsPerSecond;
         }
+
+        public bool PhaseEnabled { get; private set; }
 
         public void SetPhase(bool enabled)
         {
@@ -79,6 +73,12 @@ namespace Template.Traps.Net
             {
                 _windows.Remove(id);
             }
+        }
+
+        private sealed class Window
+        {
+            public int Count;
+            public float Start;
         }
     }
 }

@@ -7,15 +7,19 @@ namespace Template.Traps.Net
 {
     public static class MirrorFacade
     {
-        public static event Action<NetworkConnectionToClient> ServerDisconnected
-        {
-            add { NetworkServer.OnDisconnectedEvent += value; }
-            remove { NetworkServer.OnDisconnectedEvent -= value; }
-        }
-
         public static bool ServerActive => NetworkServer.active;
 
         public static bool ClientActive => NetworkClient.active;
+
+        public static int ServerConnectionCount => NetworkServer.connections.Count;
+
+        public static int ServerSpawnedCount => NetworkServer.spawned.Count;
+
+        public static event Action<NetworkConnectionToClient> ServerDisconnected
+        {
+            add => NetworkServer.OnDisconnectedEvent += value;
+            remove => NetworkServer.OnDisconnectedEvent -= value;
+        }
 
         public static bool TryGetServerSpawned(uint netId, out NetworkIdentity identity)
         {
@@ -42,14 +46,9 @@ namespace Template.Traps.Net
             NetworkServer.Destroy(spawned);
         }
 
-        public static int ServerConnectionCount => NetworkServer.connections.Count;
-
-        public static int ServerSpawnedCount => NetworkServer.spawned.Count;
-
         public static void Spawn(GameObject spawned)
         {
             NetworkServer.Spawn(spawned);
         }
-
     }
 }

@@ -6,13 +6,18 @@ namespace Template.Traps.Net
     public sealed class SensorProfile : ScriptableObject
     {
         [SerializeField] private LayerMask _layers = -1;
-        [SerializeField] private float _minSpeed;
+
         [Tooltip("Minimum occupant weight (or the summed weight in SumOccupants mode). "
-            + "Weight is captured on zone entry and is not re-read while the occupant stays inside.")]
-        [SerializeField] private float _minMass;
+                 + "Weight is captured on zone entry and is not re-read while the occupant stays inside.")]
+        [SerializeField]
+        private float _minMass;
+
+        [SerializeField] private float _minSpeed;
+
         [Tooltip("AnySingle: one occupant at or above MinMass fires the zone. "
-            + "SumOccupants: the sum of occupant weights is compared with MinMass.")]
-        [SerializeField] private WeightMode _weightMode;
+                 + "SumOccupants: the sum of occupant weights is compared with MinMass.")]
+        [SerializeField]
+        private WeightMode _weightMode;
 
         public LayerMask Layers => _layers;
 

@@ -9,8 +9,8 @@ namespace Template.Traps.Tests
         public void TrapFiresAnotherTrapThroughSignal()
         {
             var bus = new TrapEventBus();
-            var first = SensorTrap(bus, keepOwnSensor: true);
-            var second = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
+            var first = SensorTrap(bus, true);
+            var second = LinkedTrap(bus, new AnyLinkRule(), false);
             var condition = new TestCondition();
             first.Sensor = condition;
             var damageable = new TestDamageable();
@@ -29,8 +29,8 @@ namespace Template.Traps.Tests
         public void ClosedChainDoesNotLoop()
         {
             var bus = new TrapEventBus();
-            var first = SensorTrap(bus, keepOwnSensor: true);
-            var second = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: true);
+            var first = SensorTrap(bus, true);
+            var second = LinkedTrap(bus, new AnyLinkRule(), true);
             var firstCondition = new TestCondition();
             var secondCondition = new TestCondition();
             first.Sensor = firstCondition;
@@ -69,7 +69,7 @@ namespace Template.Traps.Tests
         {
             var bus = new TrapEventBus();
             var activator = new TrapActivator(bus);
-            var trap = LinkedTrap(bus, new AnyLinkRule(), keepOwnSensor: false);
+            var trap = LinkedTrap(bus, new AnyLinkRule(), false);
             var damageable = new TestDamageable();
             trap.Selector = SelectorWith(damageable);
             trap.Damage = new TestDamageModule(10f);

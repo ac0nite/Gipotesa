@@ -5,27 +5,17 @@ namespace Template.Traps.Core
 {
     public sealed class EffectReceiver : IEffectReceiver
     {
-        private struct PendingEvent
-        {
-            public string EffectId;
-            public bool IsTick;
-        }
+        private readonly List<ActiveEffect> _effects = new();
 
         private readonly ITrapEventBus _events;
-        private readonly List<ActiveEffect> _effects = new List<ActiveEffect>();
-        private readonly List<PendingEvent> _pending = new List<PendingEvent>();
-
-        public IReadOnlyList<ActiveEffect> ActiveEffects => _effects;
+        private readonly List<PendingEvent> _pending = new();
 
         public EffectReceiver(ITrapEventBus events)
         {
             _events = events;
         }
 
-        public bool IsActive(string effectId)
-        {
-            return IndexOf(effectId) >= 0;
-        }
+        public IReadOnlyList<ActiveEffect> ActiveEffects => _effects;
 
         public void ApplyEffect(string effectId, float duration, float tickInterval)
         {
@@ -53,6 +43,11 @@ namespace Template.Traps.Core
             }
 
             _effects.Add(effect);
+        }
+
+        public bool IsActive(string effectId)
+        {
+            return IndexOf(effectId) >= 0;
         }
 
         public bool RemoveEffect(string effectId)
@@ -132,6 +127,12 @@ namespace Template.Traps.Core
             }
 
             return -1;
+        }
+
+        private struct PendingEvent
+        {
+            public string EffectId;
+            public bool IsTick;
         }
     }
 }

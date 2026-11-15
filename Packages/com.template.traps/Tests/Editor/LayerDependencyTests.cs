@@ -9,13 +9,6 @@ namespace Template.Traps.Tests
     {
         private const string PackageRoot = "Packages/com.template.traps";
 
-        [Serializable]
-        private sealed class AssemblyDefinition
-        {
-            public string name;
-            public string[] references;
-        }
-
         [Test]
         public void CoreReferencesNeitherNetNorContentNorMirror()
         {
@@ -50,6 +43,13 @@ namespace Template.Traps.Tests
             Assert.That(definition.references, Is.Not.Null, relativePath);
             Assert.That(definition.references, Has.None.StartsWith("GUID:"), relativePath);
             return definition;
+        }
+
+        [Serializable]
+        private sealed class AssemblyDefinition
+        {
+            public string name;
+            public string[] references;
         }
     }
 }

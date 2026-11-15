@@ -5,18 +5,8 @@ namespace Template.Traps.Tests
 {
     public sealed class TestSelector : ITargetSelector
     {
-        private readonly List<IDamageable> _damageables = new List<IDamageable>();
-        private readonly List<IEffectReceiver> _receivers = new List<IEffectReceiver>();
-
-        public void Add(IDamageable damageable)
-        {
-            _damageables.Add(damageable);
-        }
-
-        public void Add(IEffectReceiver receiver)
-        {
-            _receivers.Add(receiver);
-        }
+        private readonly List<IDamageable> _damageables = new();
+        private readonly List<IEffectReceiver> _receivers = new();
 
         public void CollectDamageables(ICollection<IDamageable> results)
         {
@@ -32,6 +22,16 @@ namespace Template.Traps.Tests
             {
                 results.Add(receiver);
             }
+        }
+
+        public void Add(IDamageable damageable)
+        {
+            _damageables.Add(damageable);
+        }
+
+        public void Add(IEffectReceiver receiver)
+        {
+            _receivers.Add(receiver);
         }
     }
 }
