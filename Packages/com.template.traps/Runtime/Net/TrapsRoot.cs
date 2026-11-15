@@ -37,9 +37,28 @@ namespace Template.Traps.Net
             _gate.SetPhase(enabled);
         }
 
-        public bool ServerAllowCommand(NetworkConnectionToClient sender)
+        public bool ServerAllowCommand(NetworkConnectionToClient sender, out string reason)
         {
-            return sender != null && _gate.TryConsume(sender.connectionId, Time.time);
+            reason = null;
+            if (sender == null)
+            {
+                reason = "no sender";
+                return false;
+            }
+
+            if (!_gate.PhaseEnabled)
+            {
+                reason = "phase off";
+                return false;
+            }
+
+            if (!_gate.TryConsume(sender.connectionId, Time.time))
+            {
+                reason = "rate limit";
+                return false;
+            }
+
+            return true;
         }
 
         public bool ServerPlayerWithin(NetworkConnectionToClient sender, Vector3 point)

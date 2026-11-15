@@ -26,9 +26,9 @@ namespace Template.Traps.Net
                 return;
             }
 
-            if (!_root.ServerAllowCommand(sender))
+            if (!_root.ServerAllowCommand(sender, out var reason))
             {
-                Reject("phase or rate");
+                Reject(reason);
                 return;
             }
 

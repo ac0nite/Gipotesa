@@ -14,9 +14,9 @@ namespace Template.Traps.Net
                 return;
             }
 
-            if (!_root.ServerAllowCommand(sender))
+            if (!_root.ServerAllowCommand(sender, out var reason))
             {
-                RejectLink("phase or rate");
+                RejectLink(reason);
                 return;
             }
 
@@ -124,9 +124,9 @@ namespace Template.Traps.Net
 
         private bool AllowUnlinkCommand(NetworkConnectionToClient sender, uint sourceNetId)
         {
-            if (!_root.ServerAllowCommand(sender))
+            if (!_root.ServerAllowCommand(sender, out var reason))
             {
-                RejectLink("unlink phase or rate");
+                RejectLink("unlink " + reason);
                 return false;
             }
 

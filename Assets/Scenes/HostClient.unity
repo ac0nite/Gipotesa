@@ -363,6 +363,10 @@ MonoBehaviour:
   spawnPrefabs:
   - {fileID: 1197594144252653377, guid: adcf92171a3d04129bab5e20965e64fa, type: 3}
   - {fileID: 1253775026360401703, guid: 4ca25ed41079140c1bc99748baab3f6c, type: 3}
+  - {fileID: 4053986709474777671, guid: 1efac547f26b84ee5b8d20f6b6e22866, type: 3}
+  - {fileID: 1792542888028765488, guid: dfd97f69442864e2eb5ffeeda4550980, type: 3}
+  - {fileID: 7599445663037687771, guid: bd8717a665b7541d8b24da8c0c46cca6, type: 3}
+  - {fileID: 1692526508241480450, guid: bda0aa0da70ca48829e6c57cfa2bae55, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32
@@ -567,11 +571,16 @@ MonoBehaviour:
   _root: {fileID: 639392451}
   _trapPrefab: {fileID: 1197594144252653377, guid: adcf92171a3d04129bab5e20965e64fa, type: 3}
   _activatorPrefab: {fileID: 1253775026360401703, guid: 4ca25ed41079140c1bc99748baab3f6c, type: 3}
+  _motionPrefab: {fileID: 4053986709474777671, guid: 1efac547f26b84ee5b8d20f6b6e22866, type: 3}
+  _linkedTrapPrefab: {fileID: 1792542888028765488, guid: dfd97f69442864e2eb5ffeeda4550980, type: 3}
+  _damageTrapPrefab: {fileID: 1792542888028765488, guid: dfd97f69442864e2eb5ffeeda4550980, type: 3}
+  _gasTrapPrefab: {fileID: 7599445663037687771, guid: bd8717a665b7541d8b24da8c0c46cca6, type: 3}
+  _targetPrefab: {fileID: 1692526508241480450, guid: bda0aa0da70ca48829e6c57cfa2bae55, type: 3}
   _spawnAt: 1
-  _signalAt: 5
+  _signalAt: -1
   _phaseOnAt: 4
-  _duration: 20
-  _timeout: 12
+  _duration: 30
+  _timeout: 22
 --- !u!4 &1847008062
 Transform:
   m_ObjectHideFlags: 0

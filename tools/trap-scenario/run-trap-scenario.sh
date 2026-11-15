@@ -28,8 +28,12 @@ wait $HOST; H=$?
 echo "exit host=$H client=$C late=$L"
 grep -h "TRAPSCEN|" "$LOGDIR"/host.log "$LOGDIR"/client.log "$LOGDIR"/late.log > "$LOGDIR/trapscen-lines.txt"
 cat "$LOGDIR/trapscen-lines.txt"
+CHECKS=$(grep -c "|CHECK " "$LOGDIR/trapscen-lines.txt")
+echo "checks=$CHECKS"
+RATE_REJECTS=$(grep -c "rejected command: .*rate limit\|rejected place: .*rate limit" "$LOGDIR/host.log")
+echo "rate rejects on host=$RATE_REJECTS"
 PASSES=$(grep -c "RESULT PASS" "$LOGDIR/trapscen-lines.txt")
-if [ $H -eq 0 ] && [ $C -eq 0 ] && [ $L -eq 0 ] && [ "$PASSES" -eq 3 ]; then
+if [ $H -eq 0 ] && [ $C -eq 0 ] && [ $L -eq 0 ] && [ "$PASSES" -eq 3 ] && [ "$RATE_REJECTS" -ge 5 ]; then
     echo "TRAP SCENARIO RUN PASS"; exit 0
 fi
 echo "TRAP SCENARIO RUN FAIL"; exit 1
