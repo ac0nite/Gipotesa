@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Template.Traps.Core;
 using Mirror;
+using Template.Traps.Core;
 using UnityEngine;
 
 namespace Template.Traps.Net
@@ -9,23 +9,22 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed partial class NetworkTrap : NetworkBehaviour
     {
-        [SerializeField, RequiredReference(RuntimeAssigned = true)] private TrapsRoot _root;
-        [SerializeField, RequiredReference] private TrapProfile _profile;
+        [SerializeField] [RequiredReference(RuntimeAssigned = true)]
+        private TrapsRoot _root;
+
+        [SerializeField] [RequiredReference] private TrapProfile _profile;
         [SerializeField] private NetworkIdentity[] _initialSources;
 
-        [SyncVar] private TrapState _syncedState = TrapState.Armed;
-        [SyncVar] private bool _isOn;
-
-        private readonly SyncList<uint> _linkSourceIds = new SyncList<uint>();
-        private readonly Dictionary<uint, ILink> _linksBySource = new Dictionary<uint, ILink>();
+        private readonly SyncList<uint> _linkSourceIds = new();
+        private readonly Dictionary<uint, ILink> _linksBySource = new();
         private Trap _trap;
         private int _triggerSerial;
         private bool _linksInitialized;
         private float _linkDeadline;
 
-        public TrapState SyncedState => _syncedState;
+        [field: SyncVar] public TrapState SyncedState { get; private set; } = TrapState.Armed;
 
-        public bool IsOn => _isOn;
+        [field: SyncVar] public bool IsOn { get; private set; }
 
         public IReadOnlyList<uint> LinkSourceIds => _linkSourceIds;
 
@@ -44,10 +43,7 @@ namespace Template.Traps.Net
 
         public override void OnStartServer()
         {
-            if (!RequiredReferences.Check(this))
-            {
-                return;
-            }
+            if (!RequiredReferences.Check(this)) return;
 
             _trap = new Trap(BuildConfig(), _root.Events);
             _trap.Sensor = GetComponent<ITriggerCondition>();
@@ -55,7 +51,7 @@ namespace Template.Traps.Net
             _trap.Damage = GetComponent<IDamageModule>();
             _trap.Effect = GetComponent<IEffectModule>();
             _root.Events.Subscribe<TrapTriggeredEvent>(OnTrapTriggered);
-            _syncedState = _trap.State;
+            SyncedState = _trap.State;
         }
 
         public override void OnStopServer()
@@ -71,27 +67,15 @@ namespace Template.Traps.Net
 
         private void Update()
         {
-            if (!isServer)
-            {
-                return;
-            }
+            if (!isServer) return;
 
-            if (!_linksInitialized)
-            {
-                LinkInitialSources();
-            }
+            if (!_linksInitialized) LinkInitialSources();
 
             _trap.Tick(Time.deltaTime);
 
-            if (_syncedState != _trap.State)
-            {
-                _syncedState = _trap.State;
-            }
+            if (SyncedState != _trap.State) SyncedState = _trap.State;
 
-            if (_isOn != _trap.IsOn)
-            {
-                _isOn = _trap.IsOn;
-            }
+            if (IsOn != _trap.IsOn) IsOn = _trap.IsOn;
         }
 
         private void LinkInitialSources()
@@ -102,10 +86,7 @@ namespace Template.Traps.Net
                 return;
             }
 
-            if (_linkDeadline == 0f)
-            {
-                _linkDeadline = Time.time + 5f;
-            }
+            if (_linkDeadline == 0f) _linkDeadline = Time.time + 5f;
 
             var done = true;
             var failed = 0;
@@ -122,7 +103,8 @@ namespace Template.Traps.Net
             {
                 if (!done)
                 {
-                    Debug.LogWarning($"{nameof(NetworkTrap)} on {name}: failed to link {failed} initial source(s)", this);
+                    Debug.LogWarning($"{nameof(NetworkTrap)} on {name}: failed to link {failed} initial source(s)",
+                        this);
                 }
                 _linksInitialized = true;
             }
@@ -130,10 +112,7 @@ namespace Template.Traps.Net
 
         private void OnTrapTriggered(TrapTriggeredEvent evt)
         {
-            if (!ReferenceEquals(evt.Trap, _trap))
-            {
-                return;
-            }
+            if (!ReferenceEquals(evt.Trap, _trap)) return;
 
             _triggerSerial++;
             RpcTrapTriggered(_triggerSerial);
@@ -148,19 +127,12 @@ namespace Template.Traps.Net
 
         private TrapConfig BuildConfig()
         {
-            ILinkRule rule;
-            switch (_profile.LinkRule)
+            ILinkRule rule = _profile.LinkRule switch
             {
-                case LinkRuleKind.All:
-                    rule = new AllLinkRule(_profile.MaxLinks);
-                    break;
-                case LinkRuleKind.Single:
-                    rule = new SingleLinkRule();
-                    break;
-                default:
-                    rule = new AnyLinkRule(_profile.MaxLinks);
-                    break;
-            }
+                LinkRuleKind.All => new AllLinkRule(_profile.MaxLinks),
+                LinkRuleKind.Single => new SingleLinkRule(),
+                _ => new AnyLinkRule(_profile.MaxLinks)
+            };
 
             return new TrapConfig(_profile.TriggerDuration, _profile.CooldownDuration,
                 _profile.KeepOwnSensor, rule, _profile.HeldSignalPolicy);
