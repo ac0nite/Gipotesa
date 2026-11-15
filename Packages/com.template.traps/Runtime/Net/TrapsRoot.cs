@@ -12,15 +12,12 @@ namespace Template.Traps.Net
 
         private TrapSetupGate _gate;
 
-        public ITrapEventBus Events { get; private set; }
+        public ITrapEventBus Events { get; } = new TrapEventBus();
 
         public float MaxCommandDistance => _maxCommandDistance;
 
-        private void Awake()
-        {
-            Events = new TrapEventBus();
-            _gate = new TrapSetupGate(_setupPhase, Mathf.Max(1, _maxCommandsPerSecond));
-        }
+        private TrapSetupGate Gate =>
+            _gate ??= new TrapSetupGate(_setupPhase, Mathf.Max(1, _maxCommandsPerSecond));
 
         private void OnEnable()
         {
@@ -34,7 +31,7 @@ namespace Template.Traps.Net
 
         public void ServerSetSetupPhase(bool enabled)
         {
-            _gate.SetPhase(enabled);
+            Gate.SetPhase(enabled);
         }
 
         public bool ServerAllowCommand(NetworkConnectionToClient sender, out string reason)
@@ -46,13 +43,13 @@ namespace Template.Traps.Net
                 return false;
             }
 
-            if (!_gate.PhaseEnabled)
+            if (!Gate.PhaseEnabled)
             {
                 reason = "phase off";
                 return false;
             }
 
-            if (!_gate.TryConsume(sender.connectionId, Time.time))
+            if (!Gate.TryConsume(sender.connectionId, Time.time))
             {
                 reason = "rate limit";
                 return false;
@@ -82,7 +79,7 @@ namespace Template.Traps.Net
 
         private void OnServerDisconnected(NetworkConnectionToClient connection)
         {
-            _gate.Remove(connection.connectionId);
+            Gate.Remove(connection.connectionId);
         }
     }
 }
