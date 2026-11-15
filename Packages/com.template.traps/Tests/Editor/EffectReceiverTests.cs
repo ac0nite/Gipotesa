@@ -233,15 +233,6 @@ namespace Template.Traps.Tests
         }
 
         [Test]
-        public void EffectModuleRejectsInvalidParameters()
-        {
-            Assert.Throws<ArgumentNullException>(() => new EffectModule(null, 1f));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new EffectModule("a", 0f));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new EffectModule("a", float.NaN));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new EffectModule("a", 1f, -1f));
-        }
-
-        [Test]
         public void EffectModuleAppliesThroughTrapAndReceiverTracksIt()
         {
             var bus = new TrapEventBus();

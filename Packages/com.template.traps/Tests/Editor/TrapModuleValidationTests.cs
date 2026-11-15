@@ -60,7 +60,7 @@ namespace Template.Traps.Tests
 
             _d.Collect(spec.gameObject);
             Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(i =>
-                i.Level == MessageType.Error && i.Text.Contains("effect id")));
+                i.Level == MessageType.Error && i.Text.Contains("effectId")));
 
             ValidationDoubles.SetValue(profile, "_effectId", "gas");
             ValidationDoubles.SetValue(profile, "_effectDuration", 0f);

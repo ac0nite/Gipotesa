@@ -1,5 +1,4 @@
 using Mirror;
-using Template.Traps.Core;
 using Template.Traps.Net;
 using UnityEngine;
 
@@ -7,15 +6,15 @@ namespace Template.Traps.Scenario
 {
     public sealed partial class TrapScenarioDriver : MonoBehaviour
     {
-        [SerializeField] private NetworkManager _manager;
-        [SerializeField] private TrapsRoot _root;
-        [SerializeField] private GameObject _trapPrefab;
-        [SerializeField] private GameObject _activatorPrefab;
-        [SerializeField] private GameObject _motionPrefab;
-        [SerializeField] private GameObject _linkedTrapPrefab;
-        [SerializeField] private GameObject _damageTrapPrefab;
-        [SerializeField] private GameObject _gasTrapPrefab;
-        [SerializeField] private GameObject _targetPrefab;
+        [SerializeField] [RequiredReference] private NetworkManager _manager;
+        [SerializeField] [RequiredReference] private TrapsRoot _root;
+        [SerializeField] [RequiredReference] private GameObject _trapPrefab;
+        [SerializeField] [RequiredReference] private GameObject _activatorPrefab;
+        [SerializeField] [RequiredReference] private GameObject _motionPrefab;
+        [SerializeField] [RequiredReference] private GameObject _linkedTrapPrefab;
+        [SerializeField] [RequiredReference] private GameObject _damageTrapPrefab;
+        [SerializeField] [RequiredReference] private GameObject _gasTrapPrefab;
+        [SerializeField] [RequiredReference] private GameObject _targetPrefab;
         [SerializeField] private float _spawnAt = 1f;
         [SerializeField] private float _signalAt = -1f;
         [SerializeField] private float _phaseOnAt = 4f;
@@ -80,6 +79,8 @@ namespace Template.Traps.Scenario
 
         private void Start()
         {
+            if (!RequiredReferences.Check(this)) return;
+
             Log("role " + _role);
             switch (_role)
             {
@@ -99,32 +100,25 @@ namespace Template.Traps.Scenario
 
         private void Update()
         {
-            if (_done)
-            {
-                return;
-            }
+            if (_done) return;
 
             _time += Time.deltaTime;
             if (_role == "host")
-            {
                 TickHost();
-            }
             else
-            {
                 TickClient();
-            }
         }
 
-        private Vector3 FarPlace => new Vector3(_root.MaxCommandDistance * 3f, 0f, 0f);
+        private Vector3 FarPlace => new(_root.MaxCommandDistance * 3f, 0f, 0f);
 
         private float FarX => _root.MaxCommandDistance * 1.5f;
 
-        private static readonly Vector3 MotionPosition = new Vector3(0f, 0f, 8f);
-        private static readonly Vector3 LinkedTrapPosition = new Vector3(0f, 0f, -4f);
-        private static readonly Vector3 DamageTrapPosition = new Vector3(-7f, 0f, 3f);
-        private static readonly Vector3 GasTrapPosition = new Vector3(-7f, 0f, -4f);
-        private static readonly Vector3 WalkInPosition = new Vector3(0f, 0.5f, 8f);
-        private static readonly Vector3 WalkEntryPosition = new Vector3(0f, 0.5f, 2f);
+        private static readonly Vector3 MotionPosition = new(0f, 0f, 8f);
+        private static readonly Vector3 LinkedTrapPosition = new(0f, 0f, -4f);
+        private static readonly Vector3 DamageTrapPosition = new(-7f, 0f, 3f);
+        private static readonly Vector3 GasTrapPosition = new(-7f, 0f, -4f);
+        private static readonly Vector3 WalkInPosition = new(0f, 0.5f, 8f);
+        private static readonly Vector3 WalkEntryPosition = new(0f, 0.5f, 2f);
         private const float WalkSpeed = 2.5f;
         private const float WalkOrbitRadius = 3f;
         private const float WalkOrbitSpeed = 0.9f;
@@ -134,17 +128,10 @@ namespace Template.Traps.Scenario
             var spawned = Instantiate(prefab, position, Quaternion.identity);
             var network = spawned.GetComponent<NetworkBehaviour>();
             if (network is NetworkTrap trap)
-            {
                 trap.ServerInit(_root);
-            }
             else if (network is NetworkActivator activator)
-            {
                 activator.ServerInit(_root);
-            }
-            else if (network is TrapTarget target)
-            {
-                target.ServerInit(_root);
-            }
+            else if (network is TrapTarget target) target.ServerInit(_root);
 
             MirrorFacade.Spawn(spawned);
             return spawned;
@@ -155,10 +142,7 @@ namespace Template.Traps.Scenario
             var latency = ScenarioArgs.Get("-trapLatency", 0f);
             var jitter = ScenarioArgs.Get("-trapJitter", 0f);
             var loss = ScenarioArgs.Get("-trapLoss", 0f);
-            if (latency <= 0f && jitter <= 0f && loss <= 0f)
-            {
-                return;
-            }
+            if (latency <= 0f && jitter <= 0f && loss <= 0f) return;
 
             var simulation = gameObject.AddComponent<LatencySimulation>();
             simulation.wrap = _manager.transport;
@@ -182,10 +166,7 @@ namespace Template.Traps.Scenario
 
         private void Finish(bool passed)
         {
-            if (_done)
-            {
-                return;
-            }
+            if (_done) return;
 
             _done = true;
             Debug.Log($"TRAPSCEN|{_role}|RESULT {(passed ? "PASS" : "FAIL")}");

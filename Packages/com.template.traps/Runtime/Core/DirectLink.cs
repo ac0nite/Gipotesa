@@ -8,8 +8,8 @@ namespace Template.Traps.Core
 
         public DirectLink(ISignalSource source, ISignalReceiver receiver)
         {
-            Source = source ?? throw new System.ArgumentNullException(nameof(source));
-            Receiver = receiver ?? throw new System.ArgumentNullException(nameof(receiver));
+            Source = source;
+            Receiver = receiver;
         }
     }
 }

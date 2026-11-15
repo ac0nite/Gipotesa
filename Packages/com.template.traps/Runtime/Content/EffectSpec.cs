@@ -6,14 +6,14 @@ namespace Template.Traps.Content
 {
     public sealed class EffectSpec : MonoBehaviour, IEffectModule
     {
-        [SerializeField] private TrapProfile _profile;
+        [SerializeField, RequiredReference] private TrapProfile _profile;
         private EffectModule _module;
 
         private void Awake()
         {
-            if (_profile == null || string.IsNullOrEmpty(_profile.EffectId))
+            if (!RequiredReferences.Check(this)
+                || !RequiredReferences.CheckStrings(_profile, this))
             {
-                Debug.LogError($"{nameof(EffectSpec)} on {name}: effect is not configured", this);
                 return;
             }
 

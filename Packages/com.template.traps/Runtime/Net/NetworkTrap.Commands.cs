@@ -9,7 +9,7 @@ namespace Template.Traps.Net
         [Command(requiresAuthority = false)]
         public void CmdLink(uint sourceNetId, NetworkConnectionToClient sender = null)
         {
-            if (_trap == null || _root == null)
+            if (_trap == null)
             {
                 return;
             }
@@ -43,7 +43,7 @@ namespace Template.Traps.Net
         [Command(requiresAuthority = false)]
         public void CmdUnlink(uint sourceNetId, NetworkConnectionToClient sender = null)
         {
-            if (_trap == null || _root == null)
+            if (_trap == null)
             {
                 return;
             }

@@ -24,7 +24,7 @@ namespace Template.Traps.Tests
             _d.Collect(trap.gameObject);
 
             Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("TrapsRoot")));
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Warning("TrapProfile")));
+            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("TrapProfile")));
         }
 
         [Test]
@@ -61,7 +61,30 @@ namespace Template.Traps.Tests
             _d.Collect(host);
 
             Assert.That(_d.Issues.FindAll(Error("TrapsRoot")), Has.Count.EqualTo(3));
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("prefab")));
+            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("trapPrefab")));
+        }
+
+        [Test]
+        public void PrefabPlacerIsFlaggedForSerializedAndInjectedFields()
+        {
+            var host = new GameObject("prefab placer");
+            host.AddComponent<TrapPlacer>();
+            var path = "Assets/TrapConfigValidationTests_Placer.prefab";
+            try
+            {
+                var prefab = PrefabUtility.SaveAsPrefabAsset(host, path);
+                Assert.That(prefab, Is.Not.Null);
+
+                _d.Collect(prefab);
+
+                Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("trapPrefab")));
+                Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("TrapsRoot")));
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(path);
+                UnityEngine.Object.DestroyImmediate(host);
+            }
         }
 
         [Test]
@@ -115,8 +138,8 @@ namespace Template.Traps.Tests
 
             box.isTrigger = true;
             _d.Collect(host);
-            Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(i => i.Level == MessageType.Error));
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Warning("SensorProfile")));
+            Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(Error("trigger")));
+            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("SensorProfile")));
         }
 
         [Test]
@@ -147,7 +170,10 @@ namespace Template.Traps.Tests
             _d.Collect(host);
             Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("SensorVolume")));
 
-            host.AddComponent<SensorVolume>();
+            var volume = host.AddComponent<SensorVolume>();
+            var profile = ScriptableObject.CreateInstance<SensorProfile>();
+            _d.Track(profile);
+            ValidationDoubles.SetRef(volume, "_profile", profile);
             var box = host.AddComponent<BoxCollider>();
             box.isTrigger = true;
             _d.Collect(host);
@@ -168,11 +194,6 @@ namespace Template.Traps.Tests
         private static System.Predicate<TrapIssue> Error(string text)
         {
             return ValidationDoubles.Issue(MessageType.Error, text);
-        }
-
-        private static System.Predicate<TrapIssue> Warning(string text)
-        {
-            return ValidationDoubles.Issue(MessageType.Warning, text);
         }
     }
 }

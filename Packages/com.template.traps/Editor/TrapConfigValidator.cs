@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using Template.Traps.Content;
 using Template.Traps.Net;
 using UnityEditor;
@@ -21,58 +22,53 @@ namespace Template.Traps.Editor
             var trap = host.GetComponent<NetworkTrap>();
             var trapProfile = trap != null ? Field<TrapProfile>(trap, "_profile") : null;
 
-            if (trap != null)
-            {
-                CheckRoot(trap, "_root", sceneObject, issues);
-                if (trapProfile == null)
-                {
-                    Add(issues, MessageType.Warning,
-                        $"{nameof(NetworkTrap)}: {nameof(TrapProfile)} is not set, built-in defaults are used");
-                }
-            }
-
-            CheckRootedComponents(host, sceneObject, issues);
+            CheckRequiredReferences(host, sceneObject, issues);
+            CheckTrapPrefab(host, issues);
             CheckSensorVolume(host, issues);
             CheckModuleProfiles(host, trap, trapProfile, issues);
         }
 
-        private static void CheckRootedComponents(GameObject host, bool sceneObject, List<TrapIssue> issues)
+        private static void CheckRequiredReferences(GameObject host, bool sceneObject, List<TrapIssue> issues)
         {
-            foreach (var activator in host.GetComponents<NetworkActivator>())
+            foreach (var component in host.GetComponents<Behaviour>())
             {
-                CheckRoot(activator, "_root", sceneObject, issues);
-            }
+                if (component == null)
+                {
+                    continue;
+                }
 
-            foreach (var target in host.GetComponents<TrapTarget>())
-            {
-                CheckRoot(target, "_root", sceneObject, issues);
-            }
+                foreach (var field in component.GetType().GetFields(
+                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+                {
+                    var required = field.GetCustomAttribute<RequiredReferenceAttribute>();
+                    if (required == null || (!sceneObject && required.RuntimeAssigned))
+                    {
+                        continue;
+                    }
 
+                    if (field.GetValue(component) as Object == null)
+                    {
+                        Add(issues, MessageType.Error,
+                            $"{component.GetType().Name}: {field.Name.TrimStart('_')}"
+                            + $" ({field.FieldType.Name}) is not set");
+                    }
+                }
+            }
+        }
+
+        private static void CheckTrapPrefab(GameObject host, List<TrapIssue> issues)
+        {
             var placer = host.GetComponent<TrapPlacer>();
             if (placer == null)
             {
                 return;
             }
 
-            CheckRoot(placer, "_root", sceneObject, issues);
             var prefab = Field<GameObject>(placer, "_trapPrefab");
-            if (prefab == null)
-            {
-                Add(issues, MessageType.Error, $"{nameof(TrapPlacer)}: trap prefab is not set");
-            }
-            else if (prefab.GetComponent<NetworkTrap>() == null)
+            if (prefab != null && prefab.GetComponent<NetworkTrap>() == null)
             {
                 Add(issues, MessageType.Error,
                     $"{nameof(TrapPlacer)}: trap prefab has no {nameof(NetworkTrap)}");
-            }
-        }
-
-        private static void CheckRoot(Component component, string field, bool sceneObject, List<TrapIssue> issues)
-        {
-            if (sceneObject && Field<TrapsRoot>(component, field) == null)
-            {
-                Add(issues, MessageType.Error,
-                    $"{component.GetType().Name}: {nameof(TrapsRoot)} is not set on a scene object");
             }
         }
 
@@ -101,12 +97,6 @@ namespace Template.Traps.Editor
                     $"{nameof(SensorVolume)}: needs a trigger {nameof(BoxCollider)} "
                     + $"or {nameof(SphereCollider)} on the same object");
             }
-
-            if (Field<SensorProfile>(volume, "_profile") == null)
-            {
-                Add(issues, MessageType.Warning,
-                    $"{nameof(SensorVolume)}: {nameof(SensorProfile)} is not set, every moving body qualifies");
-            }
         }
 
         private static void CheckModuleProfiles(GameObject host, NetworkTrap trap, TrapProfile trapProfile,
@@ -125,10 +115,7 @@ namespace Template.Traps.Editor
                     continue;
                 }
 
-                if (string.IsNullOrEmpty(profile.EffectId))
-                {
-                    Add(issues, MessageType.Error, $"{nameof(EffectSpec)}: effect id is empty");
-                }
+                CheckNotEmptyStrings(spec, profile, issues);
 
                 if (profile.EffectDuration <= 0f || profile.EffectTickInterval < 0f)
                 {
@@ -144,8 +131,6 @@ namespace Template.Traps.Editor
             var profile = Field<TrapProfile>(module, "_profile");
             if (profile == null)
             {
-                Add(issues, MessageType.Error,
-                    $"{module.GetType().Name}: {nameof(TrapProfile)} is not set");
                 return null;
             }
 
@@ -156,6 +141,25 @@ namespace Template.Traps.Editor
             }
 
             return profile;
+        }
+
+        private static void CheckNotEmptyStrings(Component module, TrapProfile profile, List<TrapIssue> issues)
+        {
+            foreach (var field in profile.GetType().GetFields(
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+            {
+                if (field.FieldType != typeof(string)
+                    || field.GetCustomAttribute<NotEmptyAttribute>() == null)
+                {
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(field.GetValue(profile) as string))
+                {
+                    Add(issues, MessageType.Error,
+                        $"{module.GetType().Name}: {field.Name.TrimStart('_')} is empty");
+                }
+            }
         }
 
         private static T Field<T>(Component component, string name) where T : Object

@@ -9,8 +9,8 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed partial class NetworkTrap : NetworkBehaviour
     {
-        [SerializeField] private TrapsRoot _root;
-        [SerializeField] private TrapProfile _profile;
+        [SerializeField, RequiredReference(RuntimeAssigned = true)] private TrapsRoot _root;
+        [SerializeField, RequiredReference] private TrapProfile _profile;
         [SerializeField] private NetworkIdentity[] _initialSources;
 
         [SyncVar] private TrapState _syncedState = TrapState.Armed;
@@ -44,9 +44,8 @@ namespace Template.Traps.Net
 
         public override void OnStartServer()
         {
-            if (_root == null)
+            if (!RequiredReferences.Check(this))
             {
-                Debug.LogError($"{nameof(NetworkTrap)} on {name}: {nameof(TrapsRoot)} is not set", this);
                 return;
             }
 
@@ -72,7 +71,7 @@ namespace Template.Traps.Net
 
         private void Update()
         {
-            if (!isServer || _trap == null)
+            if (!isServer)
             {
                 return;
             }
@@ -149,11 +148,6 @@ namespace Template.Traps.Net
 
         private TrapConfig BuildConfig()
         {
-            if (_profile == null)
-            {
-                return new TrapConfig(0.25f, 2f, false, new AnyLinkRule(8));
-            }
-
             ILinkRule rule;
             switch (_profile.LinkRule)
             {

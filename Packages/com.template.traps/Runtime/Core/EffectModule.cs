@@ -1,5 +1,3 @@
-using System;
-
 namespace Template.Traps.Core
 {
     public sealed class EffectModule : IEffectModule
@@ -10,18 +8,7 @@ namespace Template.Traps.Core
 
         public EffectModule(string effectId, float duration, float tickInterval = 0f)
         {
-            _effectId = effectId ?? throw new ArgumentNullException(nameof(effectId));
-
-            if (!(duration > 0f))
-            {
-                throw new ArgumentOutOfRangeException(nameof(duration));
-            }
-
-            if (!(tickInterval >= 0f))
-            {
-                throw new ArgumentOutOfRangeException(nameof(tickInterval));
-            }
-
+            _effectId = effectId;
             _duration = duration;
             _tickInterval = tickInterval;
         }
