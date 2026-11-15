@@ -22,7 +22,7 @@ namespace Template.Traps.Net
 
             if (sourceNetId == netId)
             {
-                RejectLink("self loop");
+                RejectLink(RejectReason.SelfLoop);
                 return;
             }
 
@@ -33,7 +33,7 @@ namespace Template.Traps.Net
 
             if (!PlayerWithinLink(sender, identity))
             {
-                RejectLink("distance");
+                RejectLink(RejectReason.Distance);
                 return;
             }
 
@@ -126,7 +126,7 @@ namespace Template.Traps.Net
         {
             if (!_root.ServerAllowCommand(sender, out var reason))
             {
-                RejectLink("unlink " + reason);
+                RejectLink(RejectReason.UnlinkNested, reason);
                 return false;
             }
 
@@ -137,7 +137,7 @@ namespace Template.Traps.Net
 
             if (!_root.ServerPlayerWithin(sender, transform.position))
             {
-                RejectLink("unlink distance");
+                RejectLink(RejectReason.UnlinkNested, RejectReason.Distance);
                 return false;
             }
 
@@ -156,9 +156,9 @@ namespace Template.Traps.Net
             _linkSourceIds.Add(sourceNetId);
         }
 
-        private void RejectLink(string reason)
+        private void RejectLink(RejectReason reason, params RejectReason[] nested)
         {
-            Debug.Log($"NetworkTrap {netId} rejected command: {reason}", this);
+            Debug.Log($"NetworkTrap {netId} rejected command: {RejectReasons.Format(reason, nested)}", this);
         }
 
         private static ISignalSource FindSignalSource(NetworkIdentity identity)
