@@ -175,14 +175,32 @@
 Шина на сервере: `TrapsRoot.Events` (`ITrapEventBus`). События:
 `SignalChangedEvent`, `TrapTriggeredEvent`, `DamageAppliedEvent`,
 `EffectAppliedEvent`, `EffectTickedEvent`, `EffectRemovedEvent`.
-Подписка из `Start` или позже: `Events` создаётся в `Awake` `TrapsRoot`,
-а порядок `Awake` между объектами не гарантирован. Отписка в
+Подписка безопасна из `Awake` и позже: `Events` создаётся в конструкторе
+`TrapsRoot` при десериализации объекта, до любого `Awake`. Отписка в
 `OnDisable`/`OnDestroy`. Обработчик не должен бросать исключения
 (подписчик ломает вызов срабатывания, контракт fail-fast).
 
 Визуал на клиенте: событие `NetworkTrap.VisualTriggered(triggerId)` и
 `LastVisualTriggerId`. Приходит reliable Rpc; в обработчике не читать
 SyncVar, Rpc может прийти раньше обновления состояния.
+
+## Обязательные ссылки
+
+Поле `[SerializeField] private` на ссылку помечается `[RequiredReference]`,
+если компоненту она нужна для работы:
+
+- Инспектор подсвечивает пустое поле красным.
+- Валидатор выдаёт Error на сценовых объектах и на префабах. Исключение:
+  поле с `RuntimeAssigned = true` на префабе не проверяется, оно приходит
+  через `ServerInit` до спавна (`Root` у `NetworkTrap`, `NetworkActivator`,
+  `TrapTarget`).
+- При старте компонент вызывает `RequiredReferences.Check(this)`: при
+  пустой ссылке пишет `LogError` и выключает компонент, игра не падает.
+  Одинаково ловит и незаполненное поле в инспекторе, и пропуск
+  `ServerInit`. Код после проверки работает со ссылкой без null-проверок.
+
+Поля без атрибута допускают null: это осознанная настройка
+(`Initial Sources`), а не забытая ссылка.
 
 ## Ограничения
 

@@ -59,8 +59,7 @@ namespace Template.Traps.Content
 
         private bool Nearer(object candidate, ref float best)
         {
-            var component = candidate as Component;
-            if (component == null)
+            if (!TargetRef.Alive(candidate, out var component))
             {
                 return false;
             }

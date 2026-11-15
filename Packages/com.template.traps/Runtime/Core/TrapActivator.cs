@@ -13,7 +13,7 @@ namespace Template.Traps.Core
 
         public TrapActivator(ITrapEventBus events)
         {
-            _events = events ?? throw new ArgumentNullException(nameof(events));
+            _events = events;
         }
 
         public void SetSignal(bool isOn)

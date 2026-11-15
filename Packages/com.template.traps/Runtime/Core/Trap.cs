@@ -57,8 +57,8 @@ namespace Template.Traps.Core
 
         public Trap(TrapConfig config, ITrapEventBus events)
         {
-            _config = config ?? throw new ArgumentNullException(nameof(config));
-            _events = events ?? throw new ArgumentNullException(nameof(events));
+            _config = config;
+            _events = events;
         }
 
         public void Tick(float deltaTime)
@@ -78,7 +78,7 @@ namespace Template.Traps.Core
         private void AdvanceState(float deltaTime)
         {
             var remaining = deltaTime;
-            while (State == TrapState.Triggered || State == TrapState.Cooldown)
+            while (State is TrapState.Triggered or TrapState.Cooldown)
             {
                 _timer -= remaining;
                 if (_timer > 0f)

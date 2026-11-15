@@ -15,7 +15,7 @@ namespace Template.Traps.Net
             public float Weight;
         }
 
-        [SerializeField] private SensorProfile _profile;
+        [SerializeField, RequiredReference] private SensorProfile _profile;
 
         private readonly List<Occupant> _occupants = new List<Occupant>();
         private Collider _volume;
@@ -54,6 +54,7 @@ namespace Template.Traps.Net
 
         private void Awake()
         {
+            RequiredReferences.Check(this);
             _volume = GetComponent<Collider>();
         }
 

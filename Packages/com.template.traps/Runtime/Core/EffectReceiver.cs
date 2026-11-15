@@ -19,7 +19,7 @@ namespace Template.Traps.Core
 
         public EffectReceiver(ITrapEventBus events)
         {
-            _events = events ?? throw new ArgumentNullException(nameof(events));
+            _events = events;
         }
 
         public bool IsActive(string effectId)

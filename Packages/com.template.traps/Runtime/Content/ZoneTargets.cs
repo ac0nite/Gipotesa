@@ -24,7 +24,7 @@ namespace Template.Traps.Content
             foreach (var occupant in Occupants())
             {
                 var damageable = occupant.GetComponentInParent<IDamageable>();
-                if (damageable != null && !results.Contains(damageable))
+                if (TargetRef.Alive(damageable, out _) && !results.Contains(damageable))
                 {
                     results.Add(damageable);
                 }
@@ -36,7 +36,7 @@ namespace Template.Traps.Content
             foreach (var occupant in Occupants())
             {
                 var receiver = occupant.GetComponentInParent<IEffectReceiver>();
-                if (receiver != null && !results.Contains(receiver))
+                if (TargetRef.Alive(receiver, out _) && !results.Contains(receiver))
                 {
                     results.Add(receiver);
                 }

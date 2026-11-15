@@ -6,14 +6,11 @@ namespace Template.Traps.Content
 {
     public sealed class FlatDamage : MonoBehaviour, IDamageModule
     {
-        [SerializeField] private TrapProfile _profile;
+        [SerializeField, RequiredReference] private TrapProfile _profile;
 
         private void Awake()
         {
-            if (_profile == null)
-            {
-                Debug.LogError($"{nameof(FlatDamage)} on {name}: {nameof(TrapProfile)} is missing", this);
-            }
+            RequiredReferences.Check(this);
         }
 
         public void Apply(IDamageable target, Trap trap, ITrapEventBus events)

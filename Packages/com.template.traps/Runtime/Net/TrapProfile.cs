@@ -13,7 +13,7 @@ namespace Template.Traps.Net
         [SerializeField] private int _maxLinks = 8;
         [SerializeField] private HeldSignalPolicy _heldSignalPolicy;
         [SerializeField] private float _damageAmount;
-        [SerializeField] private string _effectId;
+        [SerializeField, NotEmpty] private string _effectId;
         [SerializeField] private float _effectDuration = 1f;
         [SerializeField] private float _effectTickInterval;
 

@@ -8,7 +8,7 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed class TrapTarget : NetworkBehaviour, IDamageable, IEffectReceiver
     {
-        [SerializeField] private TrapsRoot _root;
+        [SerializeField, RequiredReference(RuntimeAssigned = true)] private TrapsRoot _root;
         [SerializeField] private float _maxHealth = 100f;
 
         [SyncVar] private float _health;
@@ -26,9 +26,8 @@ namespace Template.Traps.Net
 
         public override void OnStartServer()
         {
-            if (_root == null)
+            if (!RequiredReferences.Check(this))
             {
-                Debug.LogError($"{nameof(TrapTarget)} on {name}: {nameof(TrapsRoot)} is not set", this);
                 return;
             }
 
@@ -58,7 +57,7 @@ namespace Template.Traps.Net
 
         private void Update()
         {
-            if (!isServer || _receiver == null)
+            if (!isServer)
             {
                 return;
             }
