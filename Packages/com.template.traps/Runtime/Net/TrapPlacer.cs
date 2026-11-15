@@ -19,7 +19,7 @@ namespace Template.Traps.Net
         {
             if (_root == null || _trapPrefab == null)
             {
-                Reject("not configured");
+                Reject(RejectReason.NotConfigured);
                 return;
             }
 
@@ -31,7 +31,7 @@ namespace Template.Traps.Net
 
             if (!_root.ServerPlayerWithin(sender, position))
             {
-                Reject("distance");
+                Reject(RejectReason.Distance);
                 return;
             }
 
@@ -53,9 +53,9 @@ namespace Template.Traps.Net
             MirrorFacade.Spawn(spawned);
         }
 
-        private void Reject(string reason)
+        private void Reject(RejectReason reason)
         {
-            Debug.Log($"TrapPlacer rejected place: {reason}", this);
+            Debug.Log($"TrapPlacer rejected place: {RejectReasons.Format(reason)}", this);
         }
     }
 }

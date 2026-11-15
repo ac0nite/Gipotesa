@@ -34,24 +34,24 @@ namespace Template.Traps.Net
             Gate.SetPhase(enabled);
         }
 
-        public bool ServerAllowCommand(NetworkConnectionToClient sender, out string reason)
+        public bool ServerAllowCommand(NetworkConnectionToClient sender, out RejectReason reason)
         {
-            reason = null;
+            reason = RejectReason.None;
             if (sender == null)
             {
-                reason = "no sender";
+                reason = RejectReason.NoSender;
                 return false;
             }
 
             if (!Gate.PhaseEnabled)
             {
-                reason = "phase off";
+                reason = RejectReason.PhaseOff;
                 return false;
             }
 
             if (!Gate.TryConsume(sender.connectionId, Time.time))
             {
-                reason = "rate limit";
+                reason = RejectReason.RateLimit;
                 return false;
             }
 
