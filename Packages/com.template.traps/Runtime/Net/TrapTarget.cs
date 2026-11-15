@@ -9,10 +9,14 @@ namespace Template.Traps.Net
     public sealed class TrapTarget : NetworkBehaviour, IDamageable, IEffectReceiver
     {
         private SyncList<string> _activeEffects = new();
+
+        [Tooltip("Стартовое здоровье, задаётся при старте на сервере. Урон обрезает его до 0.")]
         [SerializeField] private float _maxHealth = 100f;
 
         private EffectReceiver _receiver;
 
+        [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
+                 + "ServerInit до спавна, в префабе не заполняется.")]
         [SerializeField] [RequiredReference(RuntimeAssigned = true)]
         private TrapsRoot _root;
 

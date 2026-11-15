@@ -12,12 +12,18 @@ namespace Template.Traps.Net
         private readonly Dictionary<uint, ILink> _linksBySource = new();
 
         private SyncList<uint> _linkSourceIds = new();
+
+        [Tooltip("Стартовые связи для сценовых ловушек: NetworkIdentity активаторов или других "
+            + "ловушек. Сервер линкует их при старте с дедлайном 5 секунд.")]
         [SerializeField] private NetworkIdentity[] _initialSources;
         private float _linkDeadline;
         private bool _linksInitialized;
 
+        [Tooltip("Настройки типа ловушки: тайминги, правило связей, урон, эффект.")]
         [SerializeField] [RequiredReference] private TrapProfile _profile;
 
+        [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
+            + "ServerInit до спавна, в префабе не заполняется.")]
         [SerializeField] [RequiredReference(RuntimeAssigned = true)]
         private TrapsRoot _root;
 

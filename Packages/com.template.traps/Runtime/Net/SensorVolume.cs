@@ -9,6 +9,7 @@ namespace Template.Traps.Net
     {
         private readonly List<Occupant> _occupants = new();
 
+        [Tooltip("Фильтр допуска в зону: слои, минимальная скорость и вес объектов.")]
         [SerializeField] [RequiredReference] private SensorProfile _profile;
         private bool _seeded;
         private Collider _volume;
