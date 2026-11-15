@@ -2,28 +2,36 @@
 
 ## Текущее состояние
 
-Этапы 0-6 закрыты (ревью gate passed на каждом; этап 6 после одной итерации
-правок по ревью). Следующий по плану 02: этап 7 (расширенная сетевая
-синхронизация и приёмочный сценарий по AC-05/AC-07/AC-08 - см. таблицу этапов).
+Этапы 0-7 закрыты (ревью gate passed на каждом; этап 7 после одной итерации
+правок по ревью). Следующий по плану 02: этап 8 (README, тест расширения
+AC-09, итоговая проверка набора AC-10).
 
 Pending из этапов:
-- Этап 3: late-клиент ассертит только SyncList, состояние ловушки расширить на этапе 7.
-- Этап 4: rate-limit не покрыт end-to-end сценарием (юнит-тесты TrapSetupGate есть);
-  payload визуального RPC только серийник (расширить с новыми визуальными событиями).
-- Этап 5: стартовые триггеры могут уйти Rpc до готовности клиента хоста (vis=0 на старте).
+- Закрыто на этапе 7: late-клиент проверяет состояние (живая связь, IsOn,
+  урон на цели), не только SyncList; rate-limit покрыт end-to-end (бёрст
+  25 команд, ~20 отказов в host.log, восстановление окна); стартовые
+  триггеры Rpc до готовности клиента хоста - принято решение
+  документировать ограничение (визуал первых self-fire на хосте может
+  быть vis=0, повторные доходят); payload визуального Rpc не расширялся:
+  новых визуальных событий в этапе не появилось.
 - Закрыто на этапе 6: несовпадение TrapProfile модуля и NetworkTrap ловится валидацией
   в инспекторе; кэш веса occupant'а при входе задокументирован тултипами.
 - Поставка по Q1 не отвечена; README и тест расширения AC-09 на этапе 8.
 
-## Проверки последнего прогона (этап 6)
+## Проверки последнего прогона (этап 7)
 
 - recompile: чисто.
-- EditMode: 63/63 Passed (Logs/stage6-editmode-tests.ndjson), включая 12 новых
-  тестов валидации и отчёта состояния.
+- EditMode: 63/63 Passed (Logs/stage7-editmode-tests.ndjson), новых тестов
+  нет (изменения только в сценарии приёмки и сигнатуре ServerAllowCommand).
 - Билд macOS: Succeeded, 0 errors (Builds/trap-scenario/template.app).
 - Автосценарий 3 процесса: TRAP SCENARIO RUN PASS на localhost.conf
-  (Logs/stage6-scenario-localhost) и localhost-latency.conf latency=50 jitter=10
-  (Logs/stage6-scenario-latency).
+  (Logs/stage7-scenario-localhost) и localhost-latency.conf latency=50
+  jitter=10 (Logs/stage7-scenario-latency). checks=13, rate rejects=20
+  на обоих прогонах.
+- Визуал вручную через Multiplayer Play Mode: не выполнен, ручной пункт
+  на заказчике.
+- Ревью gate: passed после одной итерации (Major: place-чек был вакуумным
+  при 4 предсуществующих ловушках, исправлено baseline-счётчиком).
 - Живая проверка в Editor: валидатор по всей сцене TrapsDemo - 0 замечаний;
   HelpBox на битом конфиге (Logs/stage6-inspector-helpbox.png); гизмо зон
   (Logs/stage6-gizmo-wide.png, stage6-gizmo-sensor.png); SpikeFloorTrap в
@@ -44,6 +52,9 @@ Pending из этапов:
   10 инспекторов компонентов (HelpBox + блок состояния в Play Mode, Mirror-
   инспектор сохранён), TrapInspectorSections, TrapStateReport + CONTEXT-меню
   Log Trap State, SensorVolumeGizmos.
-- Scenario: TrapScenarioDriver (host/client/late), ScenarioArgs, префабы,
-  профиль ScenarioTrap, сцена HostClient.
+- Scenario: TrapScenarioDriver (host/client/late + приёмочные шаги
+  rate-burst/link-motion/walk-in/orbit-keeper), ScenarioArgs, префабы
+  (ScenarioPlayer +CharacterController +NetworkTransformReliable C2S,
+  ScenarioTarget), профиль ScenarioTrap, сцена HostClient (контентные
+  MotionSensor/SpikeFloorTrap/GasFlaskTrap в спавне драйвера).
 - Tests: 63 EditMode (ядро + TrapSetupGate + слои + валидация конфигов).
