@@ -35,9 +35,9 @@ namespace Template.Traps.Tests
             Action<DamageAppliedEvent> onDamage = _ => { };
             Action<EffectTickedEvent> onTicked = _ => { };
             trap.SignalChanged += onSignal;
-            bus.Subscribe<TrapTriggeredEvent>(onTriggered);
-            bus.Subscribe<DamageAppliedEvent>(onDamage);
-            bus.Subscribe<EffectTickedEvent>(onTicked);
+            bus.Subscribe(onTriggered);
+            bus.Subscribe(onDamage);
+            bus.Subscribe(onTicked);
 
             activator.SetSignal(true);
             RunCycle(trap, effectReceiver);

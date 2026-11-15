@@ -15,7 +15,7 @@ namespace Template.Traps.Net
                 [RejectReason.NotConfigured] = "not configured",
                 [RejectReason.Distance] = "distance",
                 [RejectReason.SelfLoop] = "self loop",
-                [RejectReason.UnlinkNested] = "unlink {0}",
+                [RejectReason.UnlinkNested] = "unlink {0}"
             };
 
         public static string Get(RejectReason reason)

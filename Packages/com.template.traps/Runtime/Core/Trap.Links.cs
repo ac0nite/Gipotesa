@@ -5,7 +5,7 @@ namespace Template.Traps.Core
         public bool Connect(ILink link)
         {
             if (link == null || link.Source == null
-                || !ReferenceEquals(link.Receiver, this) || _links.Contains(link))
+                             || !ReferenceEquals(link.Receiver, this) || _links.Contains(link))
             {
                 return false;
             }

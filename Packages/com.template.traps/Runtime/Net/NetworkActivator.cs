@@ -7,15 +7,14 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed class NetworkActivator : NetworkBehaviour
     {
-        [SerializeField] 
-        [RequiredReference(RuntimeAssigned = true)]
+        private TrapActivator _core;
+
+        [SerializeField] [RequiredReference(RuntimeAssigned = true)]
         private TrapsRoot _root;
 
-        private TrapActivator _core;
         private SensorVolume _zone;
 
-        [field: SyncVar] 
-        public bool IsOn { get; private set; }
+        [field: SyncVar] public bool IsOn { get; private set; }
 
         public ISignalSource SignalSource => _core;
 
@@ -26,7 +25,10 @@ namespace Template.Traps.Net
 
         public override void OnStartServer()
         {
-            if (!RequiredReferences.Check(this)) return;
+            if (!RequiredReferences.Check(this))
+            {
+                return;
+            }
 
             _core = new TrapActivator(_root.Events);
 
@@ -46,7 +48,10 @@ namespace Template.Traps.Net
                 _zone.Emptied -= OnZoneEmptied;
             }
 
-            if (_root != null) _root.ServerUnlinkSource(netId);
+            if (_root != null)
+            {
+                _root.ServerUnlinkSource(netId);
+            }
         }
 
         private void OnZoneEntered()
@@ -66,7 +71,10 @@ namespace Template.Traps.Net
 
         private void Update()
         {
-            if (!isServer || IsOn == _core.IsOn) return;
+            if (!isServer || IsOn == _core.IsOn)
+            {
+                return;
+            }
 
             IsOn = _core.IsOn;
         }

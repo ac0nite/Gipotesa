@@ -17,7 +17,8 @@ namespace Template.Traps.Tests
             bus.Subscribe<EffectAppliedEvent>(effect => received.Add($"effect:{effect.EffectId}"));
 
             var trap = SensorTrap(bus, out var condition);
-            bus.Subscribe<TrapTriggeredEvent>(triggered => received.Add($"triggered:{ReferenceEquals(triggered.Trap, trap)}"));
+            bus.Subscribe<TrapTriggeredEvent>(triggered =>
+                received.Add($"triggered:{ReferenceEquals(triggered.Trap, trap)}"));
 
             var damageable = new TestDamageable();
             var receiver = new TestEffectReceiver();

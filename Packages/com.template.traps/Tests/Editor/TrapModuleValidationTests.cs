@@ -9,7 +9,7 @@ namespace Template.Traps.Tests
 {
     public sealed class TrapModuleValidationTests
     {
-        private readonly ValidationDoubles _d = new ValidationDoubles();
+        private readonly ValidationDoubles _d = new();
 
         [TearDown]
         public void TearDown()

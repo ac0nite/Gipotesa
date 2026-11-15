@@ -1,3 +1,4 @@
+using Mirror;
 using Template.Traps.Core;
 using Template.Traps.Net;
 using UnityEngine;
@@ -45,7 +46,8 @@ namespace Template.Traps.Scenario
             Spawn(_gasTrapPrefab, GasTrapPosition);
             _gasTarget = Spawn(_targetPrefab, GasTrapPosition).GetComponent<TrapTarget>();
             _spawned = true;
-            Log($"spawned trap={_trap.netId} act1={_activator.netId} act2={_activator2.netId} motion={_motion.netId} linked={_linkedTrap.netId}");
+            Log(
+                $"spawned trap={_trap.netId} act1={_activator.netId} act2={_activator2.netId} motion={_motion.netId} linked={_linkedTrap.netId}");
         }
 
         private void DespawnSecondWhenLinked()
@@ -126,7 +128,7 @@ namespace Template.Traps.Scenario
 
             if (_keeper == null)
             {
-                var player = Mirror.NetworkClient.localPlayer;
+                var player = NetworkClient.localPlayer;
                 if (player == null)
                 {
                     return;
@@ -146,7 +148,8 @@ namespace Template.Traps.Scenario
             }
 
             _diagAt = _time + 2f;
-            Log($"conns={MirrorFacade.ServerConnectionCount} spawned={MirrorFacade.ServerSpawnedCount} trapState={_trap?.SyncedState} linkedState={_linkedTrap?.SyncedState} motionOn={_motion?.IsOn}");
+            Log(
+                $"conns={MirrorFacade.ServerConnectionCount} spawned={MirrorFacade.ServerSpawnedCount} trapState={_trap?.SyncedState} linkedState={_linkedTrap?.SyncedState} motionOn={_motion?.IsOn}");
         }
 
         private void TickPhase()

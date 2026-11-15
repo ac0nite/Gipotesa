@@ -7,6 +7,6 @@ namespace Template.Traps.Core
     {
         None = 0,
         FireOnEnable = 1,
-        RetriggerWhileHeld = 2,
+        RetriggerWhileHeld = 2
     }
 }

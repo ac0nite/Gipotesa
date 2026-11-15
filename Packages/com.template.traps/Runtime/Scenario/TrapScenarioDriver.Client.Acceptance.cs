@@ -1,4 +1,3 @@
-using Template.Traps.Net;
 using UnityEngine;
 
 namespace Template.Traps.Scenario
@@ -98,7 +97,7 @@ namespace Template.Traps.Scenario
 
             phase += WalkOrbitSpeed * Time.deltaTime;
             subject.position = WalkInPosition +
-                new Vector3(Mathf.Cos(phase), 0f, Mathf.Sin(phase)) * WalkOrbitRadius;
+                               new Vector3(Mathf.Cos(phase), 0f, Mathf.Sin(phase)) * WalkOrbitRadius;
         }
 
         private void StepWaitTrigger()

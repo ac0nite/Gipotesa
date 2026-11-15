@@ -3,6 +3,7 @@ using System.Reflection;
 using Template.Traps.Content;
 using Template.Traps.Net;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Template.Traps.Editor
@@ -18,7 +19,7 @@ namespace Template.Traps.Editor
             }
 
             var sceneObject = !EditorUtility.IsPersistent(host)
-                && UnityEditor.SceneManagement.PrefabStageUtility.GetPrefabStage(host) == null;
+                              && PrefabStageUtility.GetPrefabStage(host) == null;
             var trap = host.GetComponent<NetworkTrap>();
             var trapProfile = trap != null ? Field<TrapProfile>(trap, "_profile") : null;
 
@@ -38,7 +39,7 @@ namespace Template.Traps.Editor
                 }
 
                 foreach (var field in component.GetType().GetFields(
-                    BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+                             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
                 {
                     var required = field.GetCustomAttribute<RequiredReferenceAttribute>();
                     if (required == null || (!sceneObject && required.RuntimeAssigned))
@@ -76,7 +77,7 @@ namespace Template.Traps.Editor
         {
             var volume = host.GetComponent<SensorVolume>();
             var needsVolume = host.GetComponent<ZoneTargets>() != null
-                || host.GetComponent<NearestTarget>() != null;
+                              || host.GetComponent<NearestTarget>() != null;
 
             if (volume == null)
             {
@@ -85,6 +86,7 @@ namespace Template.Traps.Editor
                     Add(issues, MessageType.Error,
                         $"target selector requires a {nameof(SensorVolume)} on the same object");
                 }
+
                 return;
             }
 
@@ -146,7 +148,7 @@ namespace Template.Traps.Editor
         private static void CheckNotEmptyStrings(Component module, TrapProfile profile, List<TrapIssue> issues)
         {
             foreach (var field in profile.GetType().GetFields(
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+                         BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
             {
                 if (field.FieldType != typeof(string)
                     || field.GetCustomAttribute<NotEmptyAttribute>() == null)

@@ -2,8 +2,8 @@ namespace Template.Traps.Core
 {
     public sealed class EffectModule : IEffectModule
     {
-        private readonly string _effectId;
         private readonly float _duration;
+        private readonly string _effectId;
         private readonly float _tickInterval;
 
         public EffectModule(string effectId, float duration, float tickInterval = 0f)

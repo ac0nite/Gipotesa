@@ -6,9 +6,9 @@ namespace Template.Traps.Net
 {
     public sealed class TrapsRoot : MonoBehaviour
     {
-        [SerializeField] private bool _setupPhase = true;
-        [SerializeField] private int _maxCommandsPerSecond = 8;
         [SerializeField] private float _maxCommandDistance = 10f;
+        [SerializeField] private int _maxCommandsPerSecond = 8;
+        [SerializeField] private bool _setupPhase = true;
 
         private TrapSetupGate _gate;
 
@@ -62,7 +62,7 @@ namespace Template.Traps.Net
         {
             var identity = sender != null ? sender.identity : null;
             return identity != null
-                && (identity.transform.position - point).sqrMagnitude <= _maxCommandDistance * _maxCommandDistance;
+                   && (identity.transform.position - point).sqrMagnitude <= _maxCommandDistance * _maxCommandDistance;
         }
 
         public void ServerUnlinkSource(uint sourceNetId)

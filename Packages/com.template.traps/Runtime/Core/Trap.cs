@@ -5,30 +5,25 @@ namespace Template.Traps.Core
 {
     public sealed partial class Trap : ISignalSource, ISignalReceiver
     {
-        private sealed class SourceState
+        private readonly TrapConfig _config;
+        private readonly List<IDamageable> _damageables = new();
+        private readonly List<IEffectReceiver> _effectReceivers = new();
+        private readonly ITrapEventBus _events;
+        private readonly List<ILink> _links = new();
+        private readonly Dictionary<ISignalSource, SourceState> _sources = new();
+        private bool _linksDirty;
+        private bool _linksSatisfied;
+        private ITriggerCondition _sensor;
+        private int _tick;
+        private float _timer;
+
+        public Trap(TrapConfig config, ITrapEventBus events)
         {
-            public bool IsOn;
-            public int LastTick = -1;
+            _config = config;
+            _events = events;
         }
 
-        private readonly TrapConfig _config;
-        private readonly ITrapEventBus _events;
-        private readonly Dictionary<ISignalSource, SourceState> _sources = new Dictionary<ISignalSource, SourceState>();
-        private readonly List<ILink> _links = new List<ILink>();
-        private readonly List<IDamageable> _damageables = new List<IDamageable>();
-        private readonly List<IEffectReceiver> _effectReceivers = new List<IEffectReceiver>();
-        private ITriggerCondition _sensor;
-        private float _timer;
-        private int _tick;
-        private bool _isOn;
-        private bool _linksSatisfied;
-        private bool _linksDirty;
-
         public TrapState State { get; private set; } = TrapState.Armed;
-
-        public bool IsOn => _isOn;
-
-        public event Action<SignalChangedEvent> SignalChanged;
 
         public ITriggerCondition Sensor
         {
@@ -55,11 +50,9 @@ namespace Template.Traps.Core
 
         public IEffectModule Effect { get; set; }
 
-        public Trap(TrapConfig config, ITrapEventBus events)
-        {
-            _config = config;
-            _events = events;
-        }
+        public bool IsOn { get; private set; }
+
+        public event Action<SignalChangedEvent> SignalChanged;
 
         public void Tick(float deltaTime)
         {
@@ -181,15 +174,21 @@ namespace Template.Traps.Core
 
         private void SetSignal(bool isOn)
         {
-            if (_isOn == isOn)
+            if (IsOn == isOn)
             {
                 return;
             }
 
-            _isOn = isOn;
+            IsOn = isOn;
             var signal = new SignalChangedEvent(this, isOn);
             _events.Publish(signal);
             SignalChanged?.Invoke(signal);
+        }
+
+        private sealed class SourceState
+        {
+            public bool IsOn;
+            public int LastTick = -1;
         }
     }
 }

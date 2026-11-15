@@ -6,8 +6,8 @@ namespace Template.Traps.Editor
 {
     public static class SensorVolumeGizmos
     {
-        private static readonly Color _idleColor = new Color(1f, 0.75f, 0.2f, 1f);
-        private static readonly Color _occupiedColor = new Color(0.3f, 0.9f, 0.3f, 1f);
+        private static readonly Color _idleColor = new(1f, 0.75f, 0.2f, 1f);
+        private static readonly Color _occupiedColor = new(0.3f, 0.9f, 0.3f, 1f);
 
         [DrawGizmo(GizmoType.Selected | GizmoType.NonSelected)]
         private static void DrawZone(SensorVolume volume, GizmoType gizmoType)

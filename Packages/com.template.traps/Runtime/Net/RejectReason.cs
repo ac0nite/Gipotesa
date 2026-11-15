@@ -9,6 +9,6 @@ namespace Template.Traps.Net
         NotConfigured,
         Distance,
         SelfLoop,
-        UnlinkNested,
+        UnlinkNested
     }
 }

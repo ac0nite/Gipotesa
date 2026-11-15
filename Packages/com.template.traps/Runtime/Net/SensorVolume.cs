@@ -7,30 +7,25 @@ namespace Template.Traps.Net
 {
     public sealed class SensorVolume : MonoBehaviour, ITriggerCondition
     {
-        private sealed class Occupant
-        {
-            public Collider Collider;
-            public Vector3 LastPosition;
-            public float Speed;
-            public float Weight;
-        }
+        private readonly List<Occupant> _occupants = new();
 
-        [SerializeField, RequiredReference] private SensorProfile _profile;
-
-        private readonly List<Occupant> _occupants = new List<Occupant>();
-        private Collider _volume;
-        private bool _occupied;
+        [SerializeField] [RequiredReference] private SensorProfile _profile;
         private bool _seeded;
+        private Collider _volume;
 
-        public event Action Activated;
-
-        public event Action Entered;
-
-        public event Action Emptied;
-
-        public bool Occupied => _occupied;
+        public bool Occupied { get; private set; }
 
         public int OccupantCount => _occupants.Count;
+
+        private float MinSpeed => _profile != null ? _profile.MinSpeed : 0f;
+
+        private float MinMass => _profile != null ? _profile.MinMass : 0f;
+
+        private bool SumWeight => _profile != null && _profile.WeightMode == WeightMode.SumOccupants;
+
+        private LayerMask Layers => _profile != null ? _profile.Layers : -1;
+
+        public event Action Activated;
 
         public void Tick(float deltaTime)
         {
@@ -40,6 +35,10 @@ namespace Template.Traps.Net
         {
             Activated?.Invoke();
         }
+
+        public event Action Entered;
+
+        public event Action Emptied;
 
         public void CollectOccupants(ICollection<Collider> results)
         {
@@ -87,7 +86,7 @@ namespace Template.Traps.Net
                 SeedOccupants();
             }
 
-            if (_occupants.Count == 0 && !_occupied)
+            if (_occupants.Count == 0 && !Occupied)
             {
                 return;
             }
@@ -121,14 +120,14 @@ namespace Template.Traps.Net
             }
 
             var occupied = anyQualified &&
-                (SumWeight ? weightSum >= MinMass : weightMax >= MinMass);
+                           (SumWeight ? weightSum >= MinMass : weightMax >= MinMass);
 
-            if (occupied == _occupied)
+            if (occupied == Occupied)
             {
                 return;
             }
 
-            _occupied = occupied;
+            Occupied = occupied;
             if (occupied)
             {
                 Entered?.Invoke();
@@ -151,6 +150,7 @@ namespace Template.Traps.Net
                 {
                     Admit(hit);
                 }
+
                 return;
             }
 
@@ -159,14 +159,18 @@ namespace Template.Traps.Net
             {
                 var scale = transform.lossyScale;
                 var maxScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
-                foreach (var hit in Physics.OverlapSphere(transform.TransformPoint(sphere.center), sphere.radius * maxScale))
+                foreach (var hit in Physics.OverlapSphere(transform.TransformPoint(sphere.center),
+                             sphere.radius * maxScale))
                 {
                     Admit(hit);
                 }
+
                 return;
             }
 
-            Debug.LogWarning($"{nameof(SensorVolume)} on {name}: occupant seeding needs a BoxCollider or SphereCollider on the same object", this);
+            Debug.LogWarning(
+                $"{nameof(SensorVolume)} on {name}: occupant seeding needs a BoxCollider or SphereCollider on the same object",
+                this);
         }
 
         private void Admit(Collider other)
@@ -192,7 +196,7 @@ namespace Template.Traps.Net
             {
                 Collider = other,
                 LastPosition = other.transform.position,
-                Weight = weight,
+                Weight = weight
             });
         }
 
@@ -204,7 +208,7 @@ namespace Template.Traps.Net
             }
 
             return other.attachedRigidbody != null ||
-                other.GetComponentInParent<CharacterController>() != null;
+                   other.GetComponentInParent<CharacterController>() != null;
         }
 
         private bool Qualified(Occupant occupant)
@@ -212,12 +216,12 @@ namespace Template.Traps.Net
             return MinSpeed <= 0f || occupant.Speed >= MinSpeed;
         }
 
-        private float MinSpeed => _profile != null ? _profile.MinSpeed : 0f;
-
-        private float MinMass => _profile != null ? _profile.MinMass : 0f;
-
-        private bool SumWeight => _profile != null && _profile.WeightMode == WeightMode.SumOccupants;
-
-        private LayerMask Layers => _profile != null ? _profile.Layers : -1;
+        private sealed class Occupant
+        {
+            public Collider Collider;
+            public Vector3 LastPosition;
+            public float Speed;
+            public float Weight;
+        }
     }
 }

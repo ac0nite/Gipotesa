@@ -1,5 +1,6 @@
 using Template.Traps.Net;
 using UnityEditor;
+using UnityEngine;
 
 namespace Template.Traps.Editor
 {
@@ -9,7 +10,7 @@ namespace Template.Traps.Editor
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
-            TrapInspectorSections.Draw((UnityEngine.Component)target);
+            TrapInspectorSections.Draw((Component)target);
         }
 
         public override bool RequiresConstantRepaint()

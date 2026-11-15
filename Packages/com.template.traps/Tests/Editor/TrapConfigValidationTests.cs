@@ -1,14 +1,18 @@
+using System;
 using NUnit.Framework;
+using Template.Traps.Content;
 using Template.Traps.Editor;
 using Template.Traps.Net;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Template.Traps.Tests
 {
     public sealed class TrapConfigValidationTests
     {
-        private readonly ValidationDoubles _d = new ValidationDoubles();
+        private readonly ValidationDoubles _d = new();
 
         [TearDown]
         public void TearDown()
@@ -23,8 +27,8 @@ namespace Template.Traps.Tests
 
             _d.Collect(trap.gameObject);
 
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("TrapsRoot")));
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("TrapProfile")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("TrapsRoot")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("TrapProfile")));
         }
 
         [Test]
@@ -40,12 +44,12 @@ namespace Template.Traps.Tests
 
                 _d.Collect(prefab);
 
-                Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(Error("TrapsRoot")));
+                Assert.That(_d.Issues, Has.None.Matches(Error("TrapsRoot")));
             }
             finally
             {
                 AssetDatabase.DeleteAsset(path);
-                UnityEngine.Object.DestroyImmediate(host);
+                Object.DestroyImmediate(host);
             }
         }
 
@@ -61,7 +65,7 @@ namespace Template.Traps.Tests
             _d.Collect(host);
 
             Assert.That(_d.Issues.FindAll(Error("TrapsRoot")), Has.Count.EqualTo(3));
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("trapPrefab")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("trapPrefab")));
         }
 
         [Test]
@@ -77,13 +81,13 @@ namespace Template.Traps.Tests
 
                 _d.Collect(prefab);
 
-                Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("trapPrefab")));
-                Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("TrapsRoot")));
+                Assert.That(_d.Issues, Has.Some.Matches(Error("trapPrefab")));
+                Assert.That(_d.Issues, Has.Some.Matches(Error("TrapsRoot")));
             }
             finally
             {
                 AssetDatabase.DeleteAsset(path);
-                UnityEngine.Object.DestroyImmediate(host);
+                Object.DestroyImmediate(host);
             }
         }
 
@@ -93,27 +97,27 @@ namespace Template.Traps.Tests
             var host = new GameObject("stage trap");
             host.AddComponent<NetworkTrap>();
             var path = "Assets/TrapConfigValidationTests_Stage.prefab";
-            UnityEditor.SceneManagement.PrefabStage stage = null;
+            PrefabStage stage = null;
             try
             {
                 Assert.That(PrefabUtility.SaveAsPrefabAsset(host, path), Is.Not.Null);
-                stage = UnityEditor.SceneManagement.PrefabStageUtility.OpenPrefab(path);
+                stage = PrefabStageUtility.OpenPrefab(path);
                 Assert.That(stage, Is.Not.Null);
 
                 _d.Collect(stage.prefabContentsRoot);
 
-                Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(Error("TrapsRoot")));
+                Assert.That(_d.Issues, Has.None.Matches(Error("TrapsRoot")));
             }
             finally
             {
                 if (stage != null)
                 {
                     stage.ClearDirtiness();
-                    UnityEditor.SceneManagement.StageUtility.GoToMainStage();
+                    StageUtility.GoToMainStage();
                 }
 
                 AssetDatabase.DeleteAsset(path);
-                UnityEngine.Object.DestroyImmediate(host);
+                Object.DestroyImmediate(host);
             }
         }
 
@@ -125,21 +129,21 @@ namespace Template.Traps.Tests
             _d.Track(host);
 
             _d.Collect(host);
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("trigger")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("trigger")));
 
             var capsule = host.AddComponent<CapsuleCollider>();
             capsule.isTrigger = true;
             _d.Collect(host);
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("trigger")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("trigger")));
 
             var box = host.AddComponent<BoxCollider>();
             _d.Collect(host);
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("trigger")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("trigger")));
 
             box.isTrigger = true;
             _d.Collect(host);
-            Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(Error("trigger")));
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("SensorProfile")));
+            Assert.That(_d.Issues, Has.None.Matches(Error("trigger")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("SensorProfile")));
         }
 
         [Test]
@@ -163,12 +167,12 @@ namespace Template.Traps.Tests
         public void SelectorsRequireSensorVolume()
         {
             var host = new GameObject("trap");
-            host.AddComponent<Template.Traps.Content.ZoneTargets>();
-            host.AddComponent<Template.Traps.Content.NearestTarget>();
+            host.AddComponent<ZoneTargets>();
+            host.AddComponent<NearestTarget>();
             _d.Track(host);
 
             _d.Collect(host);
-            Assert.That(_d.Issues, Has.Some.Matches<TrapIssue>(Error("SensorVolume")));
+            Assert.That(_d.Issues, Has.Some.Matches(Error("SensorVolume")));
 
             var volume = host.AddComponent<SensorVolume>();
             var profile = ScriptableObject.CreateInstance<SensorProfile>();
@@ -177,7 +181,7 @@ namespace Template.Traps.Tests
             var box = host.AddComponent<BoxCollider>();
             box.isTrigger = true;
             _d.Collect(host);
-            Assert.That(_d.Issues, Has.None.Matches<TrapIssue>(Error("SensorVolume")));
+            Assert.That(_d.Issues, Has.None.Matches(Error("SensorVolume")));
         }
 
         [Test]
@@ -191,7 +195,7 @@ namespace Template.Traps.Tests
             Assert.That(TrapStateReport.Build(null), Is.EqualTo("no component"));
         }
 
-        private static System.Predicate<TrapIssue> Error(string text)
+        private static Predicate<TrapIssue> Error(string text)
         {
             return ValidationDoubles.Issue(MessageType.Error, text);
         }

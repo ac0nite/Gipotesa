@@ -6,7 +6,7 @@ namespace Template.Traps.Editor
 {
     internal static class TrapInspectorSections
     {
-        private static readonly List<TrapIssue> _issues = new List<TrapIssue>();
+        private static readonly List<TrapIssue> _issues = new();
 
         public static void Draw(Component target)
         {

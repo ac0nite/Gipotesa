@@ -9,18 +9,20 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed partial class NetworkTrap : NetworkBehaviour
     {
+        private readonly Dictionary<uint, ILink> _linksBySource = new();
+
+        private SyncList<uint> _linkSourceIds = new();
+        [SerializeField] private NetworkIdentity[] _initialSources;
+        private float _linkDeadline;
+        private bool _linksInitialized;
+
+        [SerializeField] [RequiredReference] private TrapProfile _profile;
+
         [SerializeField] [RequiredReference(RuntimeAssigned = true)]
         private TrapsRoot _root;
 
-        [SerializeField] [RequiredReference] private TrapProfile _profile;
-        [SerializeField] private NetworkIdentity[] _initialSources;
-
-        private readonly SyncList<uint> _linkSourceIds = new();
-        private readonly Dictionary<uint, ILink> _linksBySource = new();
         private Trap _trap;
         private int _triggerSerial;
-        private bool _linksInitialized;
-        private float _linkDeadline;
 
         [field: SyncVar] public TrapState SyncedState { get; private set; } = TrapState.Armed;
 
@@ -43,7 +45,10 @@ namespace Template.Traps.Net
 
         public override void OnStartServer()
         {
-            if (!RequiredReferences.Check(this)) return;
+            if (!RequiredReferences.Check(this))
+            {
+                return;
+            }
 
             _trap = new Trap(BuildConfig(), _root.Events);
             _trap.Sensor = GetComponent<ITriggerCondition>();
@@ -67,15 +72,27 @@ namespace Template.Traps.Net
 
         private void Update()
         {
-            if (!isServer) return;
+            if (!isServer)
+            {
+                return;
+            }
 
-            if (!_linksInitialized) LinkInitialSources();
+            if (!_linksInitialized)
+            {
+                LinkInitialSources();
+            }
 
             _trap.Tick(Time.deltaTime);
 
-            if (SyncedState != _trap.State) SyncedState = _trap.State;
+            if (SyncedState != _trap.State)
+            {
+                SyncedState = _trap.State;
+            }
 
-            if (IsOn != _trap.IsOn) IsOn = _trap.IsOn;
+            if (IsOn != _trap.IsOn)
+            {
+                IsOn = _trap.IsOn;
+            }
         }
 
         private void LinkInitialSources()
@@ -86,7 +103,10 @@ namespace Template.Traps.Net
                 return;
             }
 
-            if (_linkDeadline == 0f) _linkDeadline = Time.time + 5f;
+            if (_linkDeadline == 0f)
+            {
+                _linkDeadline = Time.time + 5f;
+            }
 
             var done = true;
             var failed = 0;
@@ -106,13 +126,17 @@ namespace Template.Traps.Net
                     Debug.LogWarning($"{nameof(NetworkTrap)} on {name}: failed to link {failed} initial source(s)",
                         this);
                 }
+
                 _linksInitialized = true;
             }
         }
 
         private void OnTrapTriggered(TrapTriggeredEvent evt)
         {
-            if (!ReferenceEquals(evt.Trap, _trap)) return;
+            if (!ReferenceEquals(evt.Trap, _trap))
+            {
+                return;
+            }
 
             _triggerSerial++;
             RpcTrapTriggered(_triggerSerial);

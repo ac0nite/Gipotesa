@@ -119,7 +119,7 @@ namespace Template.Traps.Net
         private bool PlayerWithinLink(NetworkConnectionToClient sender, NetworkIdentity identity)
         {
             return _root.ServerPlayerWithin(sender, transform.position)
-                && _root.ServerPlayerWithin(sender, identity.transform.position);
+                   && _root.ServerPlayerWithin(sender, identity.transform.position);
         }
 
         private bool AllowUnlinkCommand(NetworkConnectionToClient sender, uint sourceNetId)

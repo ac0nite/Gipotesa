@@ -9,8 +9,8 @@ namespace Template.Traps.Editor
         public static bool HasState(Component component)
         {
             return component is NetworkTrap || component is NetworkActivator
-                || component is SensorVolume || component is TrapTarget
-                || component is NetworkBehaviour;
+                                            || component is SensorVolume || component is TrapTarget
+                                            || component is NetworkBehaviour;
         }
 
         public static string Build(Component component)
@@ -34,7 +34,7 @@ namespace Template.Traps.Editor
             if (component is NetworkTrap trap)
             {
                 return $"{NetSide(trap)} state={trap.SyncedState} on={trap.IsOn} "
-                    + $"links={trap.LinkSourceIds.Count} visual={trap.LastVisualTriggerId}";
+                       + $"links={trap.LinkSourceIds.Count} visual={trap.LastVisualTriggerId}";
             }
 
             if (component is NetworkActivator activator)

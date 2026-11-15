@@ -8,16 +8,37 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed class TrapTarget : NetworkBehaviour, IDamageable, IEffectReceiver
     {
-        [SerializeField, RequiredReference(RuntimeAssigned = true)] private TrapsRoot _root;
+        private SyncList<string> _activeEffects = new();
         [SerializeField] private float _maxHealth = 100f;
 
-        [SyncVar] private float _health;
-        private readonly SyncList<string> _activeEffects = new SyncList<string>();
         private EffectReceiver _receiver;
 
-        public float Health => _health;
+        [SerializeField] [RequiredReference(RuntimeAssigned = true)]
+        private TrapsRoot _root;
+
+        [field: SyncVar] public float Health { get; private set; }
 
         public IReadOnlyList<string> ActiveEffects => _activeEffects;
+
+        public void ApplyDamage(float amount)
+        {
+            if (!isServer)
+            {
+                return;
+            }
+
+            Health = Mathf.Max(0f, Health - amount);
+        }
+
+        public void ApplyEffect(string effectId, float duration, float tickInterval)
+        {
+            if (!isServer || _receiver == null)
+            {
+                return;
+            }
+
+            _receiver.ApplyEffect(effectId, duration, tickInterval);
+        }
 
         public void ServerInit(TrapsRoot root)
         {
@@ -32,27 +53,7 @@ namespace Template.Traps.Net
             }
 
             _receiver = new EffectReceiver(_root.Events);
-            _health = _maxHealth;
-        }
-
-        public void ApplyDamage(float amount)
-        {
-            if (!isServer)
-            {
-                return;
-            }
-
-            _health = Mathf.Max(0f, _health - amount);
-        }
-
-        public void ApplyEffect(string effectId, float duration, float tickInterval)
-        {
-            if (!isServer || _receiver == null)
-            {
-                return;
-            }
-
-            _receiver.ApplyEffect(effectId, duration, tickInterval);
+            Health = _maxHealth;
         }
 
         private void Update()

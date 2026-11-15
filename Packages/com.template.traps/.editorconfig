@@ -1,0 +1,13 @@
+root = true
+
+[*.cs]
+insert_final_newline = true
+namespace_body = block_scoped
+braces_for_ifelse = required
+braces_for_for = required
+braces_for_foreach = required
+braces_for_while = required
+braces_for_dowhile = required
+braces_for_using = required
+braces_for_fixed = required
+braces_for_lock = required

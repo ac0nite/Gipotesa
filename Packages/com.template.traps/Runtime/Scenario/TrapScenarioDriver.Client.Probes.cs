@@ -1,5 +1,3 @@
-using Template.Traps.Net;
-
 namespace Template.Traps.Scenario
 {
     public sealed partial class TrapScenarioDriver
