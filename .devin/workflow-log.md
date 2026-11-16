@@ -174,3 +174,36 @@
 - Проверки: recompile чисто; EditMode 63/63 Passed (Logs/stage8-editmode-tests.ndjson); билд и автосценарий не прогонялись, runtime-код не менялся.
 - Ревью (process-verify:reviewer): gate passed с первой итерации. Исправлены 3 Info: дистанция place это «от игрока до точки», телепорт «в зону снаружи», в рецепт активатора добавлен шаг Root/spawnPrefabs.
 - Pending: визуал вручную через MPPM на заказчике; Q1 не отвечена; Rpc-гонка и payload задокументированы.
+
+## 2026-11-16: trap-system, mutation check EditMode-набора
+
+- Протокол process-verify/mutation-check. Worktree detached на a379fd1 в /tmp/template-mut-a379fd1 (не удалён, логи и диффы на месте). Прогоны batch: `unity test /tmp/template-mut-a379fd1 --mode EditMode --output Logs/mut-<id>.xml`, отчёты NUnit XML.
+- Baseline до: 70/70 Passed (Logs/mut-baseline-1.xml). Baseline после на немутированной копии: 70/70 Passed (Logs/mut-baseline-2.xml). Рабочая копия пользователя не задета.
+- Одна мутация на прогон, после каждой git checkout файла. Засчитаны только поведенческие падения тестов.
+
+| # | Файл: что изменено | Ожидаемое падение (тесты, AC) | Факт |
+|---|---|---|---|
+| M1 | Core/Trap.cs: убран guard `State != Armed` в TryTrigger | повторный триггер в Cooldown/Disabled, AC-01/AC-04 | поймана: SensorStimulusDuringCooldownIsIgnored, DisabledTrapIgnoresSensorAndStaysQuiet, ClosedChainDoesNotLoop |
+| M2 | Core/Trap.Links.cs: убран лимит `_links.Count >= rule.MaxLinks` в Connect | вторая связь у SingleLinkRule, AC-03 | поймана: SingleLinkRuleRejectsSecondLink |
+| M3 | Core/Trap.Links.cs: убрана `source.SignalChanged -= OnSignal` в Disconnect | утечка подписки, AC-02/AC-03 | ВЫЖИЛА, пробел G1 |
+| M4 | Core/Trap.cs: убран `SetSignal(false)` при Triggered->Cooldown | сигнал не гаснет в Cooldown, AC-01/AC-04 | поймана: SensorTriggerDamagesTargetAndCyclesStates |
+| M5 | Core/Trap.cs: убран guard `_sources.Count > 0 && !KeepOwnSensor` в OnSensorActivated | сенсор в signal-only режиме, AC-02 | поймана: LinkedTrapInSignalOnlyModeIgnoresOwnSensor |
+| M6 | Core/EffectReceiver.cs: убрано `NextTick <= Remaining` из while тиков | тик после истечения эффекта | поймана: LargeDeltaFiresOnlyTicksDueBeforeExpiry |
+| M7 | Net/TrapSetupGate.cs: убрана проверка PhaseEnabled в TryConsume | команды вне фазы постановки | поймана: PhaseDisabledRejectsCommands |
+| M8 | Core/TrapEventBus.cs: Unsubscribe в no-op | обработчик после отписки, AC-06 | поймана: UnsubscribedHandlerStopsReceiving |
+| M9 | Core/Trap.Links.cs: убран дедуп `LastTick == _tick` в OnSignal | двойная обработка сигнала в тик, AC-03 | ВЫЖИЛА, пробел G2 |
+| M10 | Net/TrapTarget.cs: убран `Mathf.Max(0f, ...)` в ApplyDamage | отрицательное здоровье, AC-05 | ВЫЖИЛА, граница G3 |
+
+- Выжившие мутации и пробелы:
+  - G1 (M3): отписка в Disconnect поведенчески невидима через публичный API: OnSignal рано выходит по `_sources.TryGetValue`, тест DisconnectStopsSignalsAndDropsSourceState проверяет только состояние ловушки. Утечка делегата и двойная подписка при повторном Connect не ловятся. Пробел: нет проверки, что источник перестал держать обработчик или что повторный Connect не накапливает вызовы.
+  - G2 (M9): дедуп по `_tick` откладывает повторную оценку на следующий Tick. SameTickSignalBurstIsProcessedOncePerReceiver проходит и без него: после первого сигнала ловушка уже Triggered и повторный TryTrigger режет guard состояния, а не дедуп. Пробел: нет сценария «второй источник доводит правило до срабатывания в том же тике» и нет проверки границы тика.
+  - G3 (M10): ApplyDamage за guard `isServer`, в EditMode недостижим (NetworkBehaviour без сети). Clamp до 0 покрывается только автосценарием этапа 7. Это зафиксированная граница EditMode-набора, не провал тестов.
+- Итог: 7 из 10 мутаций убиты, 3 выжили. Убитые подтверждают, что набор ловит регрессии в state-машине, связях, эффектах, gate и шине. Выжившие зафиксированы выше, молча не закрыты.
+
+### Закрытие пробелов G1 и G2 (2026-11-16)
+
+- Новый дабл Tests/Editor/TestSignalSource.cs: ISignalSource с явными add/remove и счётчиком SubscriberCount. Позволяет проверять факт отписки без рефлексии.
+- Тест TrapLinkTests.DisconnectUnsubscribesFromSource: после Disconnect подписчиков 0, после повторного Connect ровно 1 (ловит и утечку, и накопление обработчиков), связь после reconnect работает. На мутации M3 падает (Logs/mut-m3-recheck.xml).
+- Тест TrapChainTests.SameTickSignalFlipDefersRetriggerToNextTick: после цикла Armed сигнал off->on в одном тике не даёт повторного срабатывания до следующего Tick (отложенная оценка через _linksDirty). На мутации M9 падает (Logs/mut-m9-recheck.xml).
+- Проверки: обе мутации теперь убиваются в worktree; живой Editor на рабочей копии: recompile чисто, EditMode 72/72 Passed (Logs/mutation-newtests.ndjson).
+- G3 (TrapTarget.ApplyDamage за isServer) остаётся зафиксированной границей EditMode-набора: покрытие только автосценарием.
