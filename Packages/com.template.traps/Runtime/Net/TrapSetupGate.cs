@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace Template.Traps.Net
@@ -13,11 +12,6 @@ namespace Template.Traps.Net
 
         public TrapSetupGate(bool phaseEnabled, int maxCommandsPerSecond)
         {
-            if (maxCommandsPerSecond <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(maxCommandsPerSecond));
-            }
-
             PhaseEnabled = phaseEnabled;
             _maxCommandsPerSecond = maxCommandsPerSecond;
         }
