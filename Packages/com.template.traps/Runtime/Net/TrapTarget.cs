@@ -8,7 +8,8 @@ namespace Template.Traps.Net
     [RequireComponent(typeof(NetworkIdentity))]
     public sealed class TrapTarget : NetworkBehaviour, IDamageable, IEffectReceiver
     {
-        [Tooltip("Стартовое здоровье, задаётся при старте на сервере. Урон обрезает его до 0.")] [SerializeField]
+        [Tooltip("Стартовое здоровье, задаётся при старте на сервере. Урон обрезает его до 0.")] 
+        [SerializeField]
         private float _maxHealth = 100f;
 
         [Tooltip("На сценовых объектах заполняется вручную. У спавненных приходит через "
