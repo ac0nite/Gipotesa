@@ -144,6 +144,26 @@ namespace Template.Traps.Tests
         }
 
         [Test]
+        public void DisconnectUnsubscribesFromSource()
+        {
+            var bus = new TrapEventBus();
+            var source = new TestSignalSource();
+            var trap = LinkedTrap(bus, new AnyLinkRule(), false);
+            var link = new DirectLink(source, trap);
+            trap.Connect(link);
+            Assert.That(source.SubscriberCount, Is.EqualTo(1));
+
+            trap.Disconnect(link);
+            Assert.That(source.SubscriberCount, Is.EqualTo(0));
+
+            trap.Connect(link);
+            Assert.That(source.SubscriberCount, Is.EqualTo(1));
+
+            source.SetSignal(true);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
+        }
+
+        [Test]
         public void EnableWithActiveSignalFiresImmediately()
         {
             var bus = new TrapEventBus();

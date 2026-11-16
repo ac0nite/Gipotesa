@@ -89,6 +89,30 @@ namespace Template.Traps.Tests
             Assert.That(damageable.Hits, Is.EqualTo(2));
         }
 
+        [Test]
+        public void SameTickSignalFlipDefersRetriggerToNextTick()
+        {
+            var bus = new TrapEventBus();
+            var activator = new TrapActivator(bus);
+            var trap = LinkedTrap(bus, new AnyLinkRule(), false);
+            var damageable = new TestDamageable();
+            trap.Selector = SelectorWith(damageable);
+            trap.Damage = new TestDamageModule(10f);
+            trap.Connect(new DirectLink(activator, trap));
+
+            activator.SetSignal(true);
+            trap.Tick(1.0f);
+            Assert.That(trap.State, Is.EqualTo(TrapState.Armed));
+
+            activator.SetSignal(false);
+            activator.SetSignal(true);
+            Assert.That(damageable.Hits, Is.EqualTo(1));
+
+            trap.Tick(0.1f);
+            Assert.That(damageable.Hits, Is.EqualTo(2));
+            Assert.That(trap.State, Is.EqualTo(TrapState.Triggered));
+        }
+
         private static TestSelector SelectorWith(IDamageable damageable)
         {
             var selector = new TestSelector();
