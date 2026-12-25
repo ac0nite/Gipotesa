@@ -113,3 +113,6 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 mcp_config.local.json
+
+# Local working docs (customer spec, estimates) - never commit
+docs/

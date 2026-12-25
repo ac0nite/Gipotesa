@@ -20,9 +20,6 @@ Reference points given by the customer: Rust, Fallout 3/4.
 - `Assets/TrapsExtension`: demo content, configs and prefabs.
 - `Assets/Scenes`: `TrapsDemo` (sandbox scene) and `HostClient`
   (host runs in Editor Play Mode, a headless build connects as client).
-- `docs/trap-system`: the working process behind the code: brief,
-  clarifying questions, implementation plan, estimate, architecture
-  reasoning (in Russian).
 - `tools/trap-scenario`: acceptance scenario tooling.
 - `.devin`: agent-harness configuration used during development
   ([devin-gamedev-harness](https://github.com/ac0nite/devin-gamedev-harness)).

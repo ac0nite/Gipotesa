@@ -21,8 +21,6 @@ Fallout 3/4.
 - `Assets/TrapsExtension`: демо-контент, конфиги и префабы.
 - `Assets/Scenes`: `TrapsDemo` (песочница) и `HostClient`
   (хост в Editor Play Mode, headless-сборка подключается клиентом).
-- `docs/trap-system`: процесс работы над задачей: бриф, вопросы
-  заказчику, план реализации, оценка, архитектурные решения.
 - `tools/trap-scenario`: инструменты приёмочного сценария.
 - `.devin`: конфигурация агентного harness, использованного при
   разработке ([devin-gamedev-harness](https://github.com/ac0nite/devin-gamedev-harness)).
