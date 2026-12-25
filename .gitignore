@@ -116,3 +116,5 @@ mcp_config.local.json
 
 # Local working docs (customer spec, estimates) - never commit
 docs/
+.devin/stage-log.md
+.devin/workflow-log.md
