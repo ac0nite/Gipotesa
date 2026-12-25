@@ -1,5 +1,7 @@
 # Gipotesa
 
+English | [Русский](README.ru.md)
+
 A Unity project implementing a **universal server-authoritative trap and
 activator system for Mirror**, built as an embedded UPM package:
 [`Packages/com.template.traps`](Packages/com.template.traps).
